@@ -92,7 +92,7 @@ unset($_SESSION['login_error']);
 
                 <div class="login-footer">
                     Noch kein Konto?
-                    <a href="/start-connect/register.php">
+                    <a href="#" id="open-signup-modal">
                         Jetzt registrieren
                     </a>
                 </div>
@@ -102,6 +102,62 @@ unset($_SESSION['login_error']);
         </div>
 
     </main>
+
+    <dialog id="signup-choice-dialog" aria-labelledby="signup-choice-title">
+
+    <div class="signup-modal-card">
+
+        <button type="button"
+                class="signup-modal-close"
+                id="close-signup-modal"
+                aria-label="Schließen">
+            ✕
+        </button>
+
+        <p class="eyebrow">Konto erstellen</p>
+
+        <h2 id="signup-choice-title">
+            Als Unternehmen oder Investor registrieren?
+        </h2>
+
+        <p>Wähle den passenden Bereich für deine Registrierung:</p>
+
+        <div class="signup-modal-actions">
+
+            <a class="button button-dark" href="signup-company.php">
+                Unternehmen / Gründer <span aria-hidden="true">↗</span>
+            </a>
+
+            <a class="button button-primary" href="signup-investor.php">
+                Investor <span aria-hidden="true">↗</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<script>
+(() => {
+    const dialog = document.getElementById('signup-choice-dialog');
+    const openBtn = document.getElementById('open-signup-modal');
+    const closeBtn = document.getElementById('close-signup-modal');
+
+    openBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog.showModal();
+    });
+
+    closeBtn.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+})();
+</script>
 
 </body>
 </html>

@@ -16,6 +16,85 @@ final class StartupService
     {
         return $this->repo->getApprovedCategories();
     }
+    /**
+     * Erstellt dynamische Budgetbereiche anhand der vorhandenen Finanzierungsziele.
+     *
+     * @return array<string, array{label: string, min: float, max: ?float}>
+     */
+    public function getBudgetRanges(): array
+    {
+        $fundingGoals = $this->repo->getApprovedFundingGoals();
+
+        if (empty($fundingGoals)) {
+            return [];
+        }
+
+        $maxFunding = max($fundingGoals);
+
+        // Schrittweite dynamisch anhand des höchsten Finanzierungsziels
+        $step = ceil($maxFunding / 4);
+
+        // Auf eine sinnvolle Zahl runden
+        $magnitude = pow(10, floor(log10(max(1, $step))));
+        $step = ceil($step / $magnitude) * $magnitude;
+
+        $ranges = [];
+
+        for ($min = 0; $min <= $maxFunding; $min += $step) {
+            $max = $min + $step;
+
+            // Prüfen, ob Unternehmen in diesem Bereich existieren
+            $hasCompanies = false;
+
+            foreach ($fundingGoals as $goal) {
+                if ($goal >= $min && $goal < $max) {
+                    $hasCompanies = true;
+                    break;
+                }
+            }
+
+            if (!$hasCompanies) {
+                continue;
+            }
+
+            $key = $min . '-' . $max;
+
+            $label = $min === 0
+                ? 'Bis ' . number_format($max, 0, ',', '.') . ' €'
+                : number_format($min, 0, ',', '.') . ' € – '
+                    . number_format($max, 0, ',', '.') . ' €';
+
+            $ranges[$key] = [
+                'label' => $label,
+                'min' => (float) $min,
+                'max' => (float) $max,
+            ];
+        }
+
+        // Letzter Bereich: auch den höchsten Betrag einschließen
+        if (!empty($ranges)) {
+            $lastKey = array_key_last($ranges);
+            $ranges[$lastKey]['max'] = null;
+        }
+
+        return $ranges;
+    }
+
+    /**
+     * Validiert den ausgewählten Budgetbereich.
+     */
+    public function resolveSelectedBudget(
+        mixed $rawFilter,
+        array $availableRanges
+    ): string {
+        if (!is_string($rawFilter)) {
+            return '';
+        }
+
+        return array_key_exists($rawFilter, $availableRanges)
+            ? $rawFilter
+            : '';
+    }
 
     public function resolveSelectedCategory(mixed $rawFilter, array $availableCategories): string
     {
@@ -29,9 +108,13 @@ final class StartupService
     /**
      * @return array<int, array<string, string>>
      */
-    public function getCompanyCards(?string $selectedCategory = null): array
+    public function getCompanyCards(
+     ?string $selectedCategory = null,
+     ?float $minFunding = null,
+     ?float $maxFunding = null
+     ): array
     {
-        $rows = $this->repo->findApprovedCompanies($selectedCategory);
+        $rows = $this->repo->findApprovedCompanies($selectedCategory,$minFunding,$maxFunding);
         $cards = [];
 
         foreach ($rows as $row) {

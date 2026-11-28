@@ -57,3 +57,35 @@
 [2026-11-26 17:01:41] [INFO] Loaded approved companies {"category":"all","count":2}
 [2026-11-26 17:01:54] [INFO] Loaded approved companies {"category":"all","count":2}
 [2026-11-26 17:16:20] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 18:50:38] [INFO] Loaded approved companies {"category":"GreenTech & Logistik","count":1}
+[2026-11-26 18:50:46] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 18:50:50] [INFO] Loaded approved companies {"category":"HealthTech","count":1}
+[2026-11-26 18:50:53] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 22:15:05] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 22:15:22] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 22:23:09] [INFO] Loaded approved companies {"category":"GreenTech & Logistik","count":1}
+[2026-11-26 22:23:13] [INFO] Loaded approved companies {"category":"HealthTech","count":1}
+[2026-11-26 22:23:17] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 22:26:44] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 22:27:15] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-26 22:27:25] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-27 19:54:32] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-27 19:54:32] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-27 20:31:25] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-28 10:53:26] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-28 10:53:26] [INFO] Loaded approved companies {"category":"all","count":3}
+[2026-11-28 12:11:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-28 12:11:54] [INFO] Loaded approved companies {"category":"all","min_funding":200000,"max_funding":400000,"count":1}
+[2026-11-28 12:12:01] [INFO] Loaded approved companies {"category":"all","min_funding":0,"max_funding":200000,"count":1}
+[2026-11-28 12:12:05] [INFO] Loaded approved companies {"category":"GreenTech & Logistik","min_funding":0,"max_funding":200000,"count":0}
+[2026-11-28 12:12:12] [INFO] Loaded approved companies {"category":"all","min_funding":0,"max_funding":200000,"count":1}
+[2026-11-28 12:12:34] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-28 12:18:05] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-28 12:18:12] [INFO] Loaded approved companies {"category":"all","min_funding":0,"max_funding":200000,"count":1}
+[2026-11-28 12:18:26] [INFO] Loaded approved companies {"category":"GreenTrch/Energie","min_funding":0,"max_funding":200000,"count":1}
+[2026-11-28 12:18:31] [INFO] Loaded approved companies {"category":"GreenTrch/Energie","min_funding":200000,"max_funding":400000,"count":0}
+[2026-11-28 12:19:45] [INFO] Loaded approved companies {"category":"GreenTrch/Energie","min_funding":200000,"max_funding":400000,"count":0}
+[2026-11-28 12:23:07] [INFO] Loaded approved companies {"category":"GreenTech & Logistik","min_funding":null,"max_funding":null,"count":1}
+[2026-11-28 12:23:12] [INFO] Loaded approved companies {"category":"GreenTrch/Energie","min_funding":null,"max_funding":null,"count":1}
+[2026-11-28 12:23:15] [INFO] Loaded approved companies {"category":"HealthTech","min_funding":null,"max_funding":null,"count":1}
+[2026-11-28 12:23:17] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}

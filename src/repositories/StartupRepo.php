@@ -36,54 +36,107 @@ final class StartupRepo
     }
 
     /**
+ * @return float[]
+ */
+public function getApprovedFundingGoals(): array
+{
+    try {
+        $stmt = $this->pdo->query(
+            "SELECT DISTINCT funding_goal
+             FROM companies
+             WHERE status = 'approved'
+               AND funding_goal IS NOT NULL
+               AND funding_goal > 0
+             ORDER BY funding_goal ASC"
+        );
+
+        $fundingGoals = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        return is_array($fundingGoals)
+            ? array_map('floatval', $fundingGoals)
+            : [];
+
+    } catch (Throwable $e) {
+        $this->logger->error('Failed to load funding goals', [
+            'exception' => $e->getMessage(),
+        ]);
+
+        return [];
+    }
+}
+
+    /**
      * @return array<int, array<string, mixed>>
      */
-    public function findApprovedCompanies(?string $category = null): array
-    {
-        try {
-            $sql = 'SELECT
-                        c.id,
-                        c.name,
-                        c.tagline,
-                        c.description,
-                        c.category,
-                        c.address,
-                        c.funding_goal,
-                        c.raised_amount,
-                        c.profit_return_pct,
-                        u.name AS founder_name,
-                        u.profile_bio AS founder_bio
-                    FROM companies c
-                    LEFT JOIN users u ON u.id = c.owner_user_id
-                    WHERE c.status = :status';
+public function findApprovedCompanies(
+    ?string $category = null,
+    ?float $minFunding = null,
+    ?float $maxFunding = null
+): array {
+    try {
+        $sql = 'SELECT
+                    c.id,
+                    c.name,
+                    c.tagline,
+                    c.description,
+                    c.category,
+                    c.address,
+                    c.funding_goal,
+                    c.raised_amount,
+                    c.profit_return_pct,
+                    u.name AS founder_name,
+                    u.profile_bio AS founder_bio
+                FROM companies c
+                LEFT JOIN users u ON u.id = c.owner_user_id
+                WHERE c.status = :status';
 
-            $params = ['status' => 'approved'];
+        $params = ['status' => 'approved'];
 
-            if ($category !== null && $category !== '') {
-                $sql .= ' AND c.category = :category';
-                $params['category'] = $category;
-            }
-
-            $sql .= ' ORDER BY c.name ASC';
-
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($params);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            $this->logger->info('Loaded approved companies', [
-                'category' => $category ?? 'all',
-                'count' => count($rows),
-            ]);
-
-            return $rows;
-        } catch (Throwable $e) {
-            $this->logger->error('Failed to fetch approved companies', [
-                'category' => $category ?? 'all',
-                'exception' => $e->getMessage(),
-            ]);
-            return [];
+        // Filter by category
+        if ($category !== null && $category !== '') {
+            $sql .= ' AND c.category = :category';
+            $params['category'] = $category;
         }
+
+        // Filter by minimum funding
+        if ($minFunding !== null) {
+            $sql .= ' AND c.funding_goal >= :minFunding';
+            $params['minFunding'] = $minFunding;
+        }
+
+        // Filter by maximum funding
+        if ($maxFunding !== null) {
+            $sql .= ' AND c.funding_goal < :maxFunding';
+            $params['maxFunding'] = $maxFunding;
+        }
+
+        $sql .= ' ORDER BY c.name ASC';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $this->logger->info('Loaded approved companies', [
+            'category' => $category ?? 'all',
+            'min_funding' => $minFunding,
+            'max_funding' => $maxFunding,
+            'count' => count($rows),
+        ]);
+
+        return $rows;
+
+    } catch (Throwable $e) {
+        $this->logger->error('Failed to fetch approved companies', [
+            'category' => $category ?? 'all',
+            'min_funding' => $minFunding,
+            'max_funding' => $maxFunding,
+            'exception' => $e->getMessage(),
+        ]);
+
+        return [];
     }
+}
 
     /**
      * @return array<string, mixed>|null
