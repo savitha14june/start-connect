@@ -1,3 +1,4 @@
+/* Grundlagen für alle Seiten – Farben, Schrift und Abstände */
 :root {
     color-scheme: light;
     --canvas: #f7f6f0;
@@ -37,6 +38,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 }
 .skip-link:focus { transform: none; }
 
+/* Gemeinsamer Header – Logo und Navigation */
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .header-inner, .footer-inner {
     display: flex;
@@ -70,6 +72,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .main-nav a:not(.button), .text-link { text-decoration: none; font-weight: 650; }
 .main-nav a:not(.button):hover, .text-link:hover { text-decoration: underline; text-underline-offset: .25em; }
 
+/* Gemeinsame Buttons */
 .button {
     display: inline-flex;
     align-items: center;
@@ -90,6 +93,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .button-dark { background: var(--forest); color: white; }
 .button-dark:hover { background: #225542; }
 
+/* Startseite – Titelbereich */
 .hero { background: var(--forest); color: var(--surface); overflow: hidden; }
 .hero-inner {
     display: grid;
@@ -178,6 +182,7 @@ h1 em { color: var(--lime); font-weight: inherit; }
 .point-one { top: 17%; left: 24%; }
 .point-two { right: 12%; bottom: 24%; }
 .point-three { top: 46%; left: 8%; width: .42rem; height: .42rem; }
+/* Startseite – Startup-Liste, Branchenfilter und Karten */
 
 .directory { padding-block: clamp(3rem, 6vw, 5rem); }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; }
@@ -227,14 +232,17 @@ details { padding-top: .65rem; border-top: 1px solid var(--line); }
 summary { width: fit-content; font-weight: 750; font-size: .9rem; }
 details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 
+/* Startseite – So funktioniert StartConnect */
 .process { background: #eaf0e6; border-block: 1px solid var(--line); }
 .process-inner { padding-block: clamp(2.7rem, 5vw, 4.2rem); }
 .process-grid { margin-top: 1.65rem; }
 .process-grid article { padding: 1.15rem 1rem 1.1rem 0; border-top: 1px solid #a6b9aa; }
 .step-icon { display: block; margin-bottom: .45rem; color: #2c674e; font-size: 1.5rem; font-weight: 750; }
 .process-grid p { color: var(--muted); margin-top: .55rem; max-width: 32ch; }
+/* Gemeinsamer Footer – Grundstil */
 .site-footer { background: var(--surface); color: var(--muted); font-size: .9rem; }
 
+/* Startseite, Header und Footer – Tablet und Handy */
 @media (max-width: 52rem) {
 
     .hero-inner { gap: 1rem; }
@@ -253,6 +261,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     .process-grid { gap: .45rem; }
 }
 
+/* Kontakt, Registrierung für Startups und Investoren sowie Investitionsseite – gemeinsame Formulare */
 .contact-hero {
     padding-block: clamp(3.25rem, 8vw, 6.5rem);
     background: radial-gradient(ellipse at 90% 15%, #295542, transparent 65%),
@@ -400,11 +409,13 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     color: #166534;
 }
 
+/* Gemeinsamer Header – aktuell geöffnete Seite */
 .site-header [aria-current="page"] {
     text-decoration: underline;
     text-underline-offset: .25em;
 }
 
+/* Kontakt, Registrierung und Investitionsseite – Formulare auf dem Handy */
 @media (max-width: 42rem) {
     .contact-grid,
     .contact-form {
@@ -412,6 +423,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     }
 }
 
+/* Gemeinsamer Header – Auswahlfenster für die Registrierung */
 #signup-choice-dialog {
     padding: 0;
     border: 1px solid #d2ded3;
@@ -455,6 +467,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     margin-top: .5rem;
 }
 
+/* Startseite – anklickbare Startup-Karten */
 .startup-card-clickable {
     cursor: pointer;
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -476,7 +489,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     text-underline-offset: .2em;
 }
 
-/* Customer Reviews */
+/* Startseite – Kundenstimmen */
 .reviews-section {
     padding-block: clamp(2.75rem, 6vw, 5rem);
 }
@@ -524,7 +537,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     font-size: 0.92rem;
 }
 
-/* Company Details Page */
+/* Startup-Detailseite und Investitionsseite – Unternehmensdaten und Finanzierung */
 .company-back-link {
     display: inline-block;
     margin-bottom: 1.25rem;
@@ -627,6 +640,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     justify-items: start;
 }
 
+/* Startseite und Startup-Detailseite – Layout auf kleinen Bildschirmen */
 @media (max-width: 56rem) {
     .reviews-grid,
     .company-detail-grid {
@@ -639,10 +653,10 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 }
 
 /* =========================
-   AUTH PAGES - LOGIN & LOGOUT
+   ANMELDEN UND ABMELDEN
 ========================= */
 
-/* Login Page */
+/* Anmelden – Seitenlayout */
 
 .login-page {
     min-height: 100vh;
@@ -667,7 +681,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     box-shadow: 0 18px 45px rgb(16 44 36 / 9%);
 }
 
-/* Login Heading */
+/* Anmelden – Titel und Logo */
 
 .login-heading {
     text-align: center;
@@ -691,7 +705,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     color: var(--muted);
 }
 
-/* Login Form */
+/* Anmelden – Formular */
 
 .login-form {
     display: flex;
@@ -733,7 +747,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     box-shadow: 0 0 0 3px rgb(57 116 85 / 12%);
 }
 
-/* Login Button */
+/* Anmelden – Button */
 
 .login-form button {
     width: 100%;
@@ -741,7 +755,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     margin-top: .3rem;
 }
 
-/* Login Footer */
+/* Anmelden – Fußbereich des Formulars */
 
 .login-footer {
     margin-top: 1.5rem;
@@ -760,7 +774,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     color: #397455;
 }
 
-/* Login Error */
+/* Anmelden – Fehlermeldung */
 
 .login-error {
     margin-bottom: 1.25rem;
@@ -772,7 +786,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     font-size: .9rem;
 }
 
-/* Logout Page */
+/* Abmelden – Seitenlayout */
 
 .logout-page {
     min-height: 65vh;
@@ -795,7 +809,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     box-shadow: 0 18px 45px rgb(16 44 36 / 9%);
 }
 
-/* Logout Icon */
+/* Abmelden – Symbol */
 
 .logout-icon {
     width: 4rem;
@@ -810,7 +824,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     font-weight: 800;
 }
 
-/* Logout Heading */
+/* Abmelden – Titel */
 
 .logout-card h1 {
     max-width: none;
@@ -824,7 +838,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     color: var(--muted);
 }
 
-/* Logout Buttons */
+/* Abmelden – Buttons */
 
 .logout-card .button {
     width: 100%;
@@ -832,7 +846,7 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     min-height: 3.2rem;
 }
 
-/* Responsive */
+/* Anmelden und Abmelden – Layout auf dem Handy */
 
 @media (max-width: 36rem) {
 
@@ -1278,4 +1292,173 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
+}
+
+
+/* Footer */
+.site-footer {
+    background: var(--surface);
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    font-size: .9rem;
+}
+
+.site-footer .footer-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem 2rem;
+    padding-block: 1.5rem;
+}
+
+.footer-brand p {
+    margin-top: .5rem;
+}
+
+.footer-legal,
+.footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.footer-legal a {
+    color: var(--forest);
+    font-weight: 650;
+    text-underline-offset: .2em;
+}
+
+.footer-social a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--forest);
+}
+
+.footer-social a:hover,
+.footer-social a:focus-visible {
+    background: var(--lime);
+}
+
+.footer-social svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+}
+
+.footer-copyright {
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 48rem) {
+    .site-footer .footer-inner {
+        grid-template-columns: 1fr;
+        align-items: start;
+    }
+}
+
+.footer-legal {
+    justify-self: center;
+    justify-content: center;
+}
+
+@media (min-width: 48.01rem) {
+    .footer-social {
+        justify-self: end;
+    }
+}
+
+/* Impressum und Datenschutz */
+.legal-page {
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+/* Gemeinsame Titelfläche */
+.legal-page > h1 {
+    max-width: none;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    padding-bottom: .75rem;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--forest);
+    color: var(--surface);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+}
+
+.legal-page > p {
+    padding: 0 clamp(1.5rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 0 0 1.5rem 1.5rem;
+    background: var(--forest);
+    color: var(--surface);
+    line-height: 1.65;
+}
+
+.legal-page > p strong {
+    color: var(--lime);
+}
+
+/* Auf großen Bildschirmen stehen zwei Karten nebeneinander. */
+.legal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(1.25rem, 4vw, 2rem);
+}
+
+.legal-grid > section {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.legal-grid h2 {
+    margin-bottom: .75rem;
+    color: var(--forest);
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    line-height: 1.2;
+}
+
+.legal-grid p {
+    max-width: 62ch;
+    color: var(--muted);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.legal-grid a {
+    color: var(--forest);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .22em;
+}
+
+.legal-grid a:hover,
+.legal-grid a:focus-visible {
+    background: var(--lime);
+}
+
+/* Die letzte Karte nimmt bei einer ungeraden Anzahl die ganze Zeile ein. */
+.legal-grid > section:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+/* Auf dem Handy stehen die Karten untereinander. */
+@media (max-width: 44rem) {
+    .legal-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.legal-grid .company-info p {
+    max-width: none;
 }
