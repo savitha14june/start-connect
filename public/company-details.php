@@ -93,17 +93,24 @@ function escape(?string $value): string
                     <article class="contact-card">
                         <h3>Finanzierungsdaten</h3>
 
-                        <progress class="funding-progress" max="100" value="<?= escape($company['progress_pct']) ?>"
-                                  aria-label="Finanzierungsfortschritt"></progress>
-                        <p class="funding-progress-label">
-                            <strong><?= escape($company['raised_amount']) ?></strong> von <?= escape($company['funding_goal']) ?> finanziert (<?= escape($company['progress_pct']) ?> %)
-                        </p>
+                        <div class="funding-summary">
+                            <?php if ($company['progress_pct'] !== ''): ?>
+                                <div class="funding-summary-heading">
+                                    <span>Finanzierungsfortschritt</span>
+                                    <strong><?= escape($company['progress_pct']) ?> %</strong>
+                                </div>
+                                <progress class="funding-progress" max="100" value="<?= escape($company['progress_pct']) ?>"
+                                          aria-label="Finanzierungsfortschritt"></progress>
+                            <?php endif; ?>
+
+                            <dl class="funding-figures">
+                                <div><dt>Investiert</dt><dd><?= escape($company['raised_amount']) ?></dd></div>
+                                <div><dt>Finanzierungsziel</dt><dd><?= escape($company['funding_goal']) ?></dd></div>
+                                <div><dt>Noch offen</dt><dd><?= escape($company['remaining_amount']) ?></dd></div>
+                            </dl>
+                        </div>
 
                         <dl class="company-metrics">
-                            <div>
-                                <dt>Finanzierungsziel</dt>
-                                <dd><?= escape($company['funding_goal']) ?></dd>
-                            </div>
                             <div>
                                 <dt>Unternehmensbewertung</dt>
                                 <dd><?= escape($company['company_valuation']) ?></dd>
@@ -126,6 +133,27 @@ function escape(?string $value): string
                             </div>
                         </dl>
 
+                        <section id="anteilsrechner" class="funding-calculator" aria-labelledby="anteilsrechner-titel">
+                            <h3 id="anteilsrechner-titel">Möglichen Anteil berechnen</h3>
+                            <?php if ((float) $company['valuation_value'] > 0): ?>
+                                <label for="anteilsbetrag">Dein Beispielbetrag in Euro</label>
+                                <input id="anteilsbetrag" type="number" inputmode="decimal" step="0.01"
+                                       min="<?= escape($company['minimum_value']) ?>"
+                                       value="<?= escape($company['minimum_value']) ?>"
+                                       data-valuation="<?= escape($company['valuation_value']) ?>">
+                                <p>
+                                    <strong>Geschätzter Anteil</strong>
+                                    <output id="anteil-ergebnis" for="anteilsbetrag" aria-live="polite"></output>
+                                </p>
+                                <small>
+                                    Für die Beispielrechnung gilt die angezeigte Bewertung als Wert nach der Finanzierung.
+                                    Der tatsächliche Anteil ergibt sich aus den Bedingungen des Angebots.
+                                </small>
+                            <?php else: ?>
+                                <p>Die Unternehmensbewertung für dieses Startup liegt noch nicht vor.</p>
+                            <?php endif; ?>
+                        </section>
+
                         <a class="button button-dark company-cta-btn"
                            href="<?= escape('invest.php?company_id=' . rawurlencode($company['id'])) ?>">
                             Interessiert <span aria-hidden="true">↗</span>
@@ -137,5 +165,37 @@ function escape(?string $value): string
     </main>
 
     <?php require __DIR__ . '/../includes/footer.html'; ?>
+    <script>
+        const anteilsbetrag = document.getElementById('anteilsbetrag');
+
+        if (anteilsbetrag) {
+            const ergebnis = document.getElementById('anteil-ergebnis');
+            const bewertung = Number(anteilsbetrag.dataset.valuation);
+            const minimum = Number(anteilsbetrag.min);
+            const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+            const prozent = new Intl.NumberFormat('de-DE', {
+                style: 'percent', maximumFractionDigits: 6
+            });
+
+            function anteilBerechnen() {
+                const betrag = anteilsbetrag.valueAsNumber;
+
+                if (!Number.isFinite(betrag) || betrag < minimum) {
+                    ergebnis.textContent = 'Mindestens ' + euro.format(minimum) + ' eingeben.';
+                    return;
+                }
+
+                if (betrag > bewertung) {
+                    ergebnis.textContent = 'Der Betrag liegt über der Unternehmensbewertung.';
+                    return;
+                }
+
+                ergebnis.textContent = prozent.format(betrag / bewertung);
+            }
+
+            anteilsbetrag.addEventListener('input', anteilBerechnen);
+            anteilBerechnen();
+        }
+    </script>
 </body>
 </html>

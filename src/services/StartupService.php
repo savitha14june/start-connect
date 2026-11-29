@@ -57,7 +57,7 @@ final class StartupService
                 'category' => (string) ($row['category'] ?? ''),
                 'address'  => (string) ($row['address'] ?? ''),
                 'summary'  => $summary,
-                'funding'  => $this->formatEur($row['funding_goal'] ?? null),
+                ...$this->getFundingMetrics($row),
                 'team'     => $team,
             ];
         }
@@ -83,10 +83,6 @@ final class StartupService
         $founderName = trim((string) ($row['founder_name'] ?? ''));
         $founderBio = trim((string) ($row['founder_bio'] ?? ''));
 
-        $goal = (float) ($row['funding_goal'] ?? 0);
-        $raised = (float) ($row['raised_amount'] ?? 0);
-        $progressPct = $goal > 0 ? min(100, (int) round(($raised / $goal) * 100)) : 0;
-
         $returnPct = $row['profit_return_pct'] !== null && $row['profit_return_pct'] !== ''
             ? number_format((float) $row['profit_return_pct'], 1, ',', '.') . ' %'
             : 'Auf Anfrage';
@@ -101,13 +97,31 @@ final class StartupService
             'address'            => trim((string) ($row['address'] ?? '')) ?: 'Standort auf Anfrage',
             'telephone'          => trim((string) ($row['telephone'] ?? '')) ?: 'Nicht angegeben',
             'company_valuation'  => $this->formatEur($row['company_valuation'] ?? null),
-            'funding_goal'       => $this->formatEur($row['funding_goal'] ?? null),
-            'raised_amount'      => $this->formatEur($row['raised_amount'] ?? null),
+            ...$this->getFundingMetrics($row),
+            'valuation_value'    => (string) ($row['company_valuation'] ?? '0'),
+            'minimum_value'      => (string) max(200, (float) ($row['minimum_investment'] ?? 0)),
             'minimum_investment' => $this->formatEur($row['minimum_investment'] ?? null),
             'profit_return_pct'  => $returnPct,
-            'progress_pct'       => (string) $progressPct,
             'founder_name'       => $founderName !== '' ? $founderName : 'Gründerteam',
             'founder_bio'        => $founderBio !== '' ? $founderBio : 'Weitere Informationen zum Team folgen in Kürze.',
+        ];
+    }
+
+    /** @return array<string, string> */
+    private function getFundingMetrics(array $row): array
+    {
+        $goal = (float) ($row['funding_goal'] ?? 0);
+        $raised = max(0, (float) ($row['raised_amount'] ?? 0));
+
+        return [
+            'funding_goal' => $goal > 0 ? $this->formatEur($goal) : 'Auf Anfrage',
+            'raised_amount' => $this->formatEur($raised),
+            'remaining_amount' => $goal > 0
+                ? $this->formatEur(max(0, $goal - $raised))
+                : 'Auf Anfrage',
+            'progress_pct' => $goal > 0
+                ? (string) min(100, floor(100 * $raised / $goal))
+                : '',
         ];
     }
 
@@ -131,6 +145,8 @@ final class StartupService
             return 'Auf Anfrage';
         }
 
-        return number_format((float) $amount, 0, ',', '.') . ' €';
+        $value = (float) $amount;
+        $decimals = floor($value) === $value ? 0 : 2;
+        return number_format($value, $decimals, ',', '.') . ' €';
     }
 }

@@ -49,7 +49,13 @@ final class StartupRepo
                         c.category,
                         c.address,
                         c.funding_goal,
-                        c.raised_amount,
+                        GREATEST(
+                            COALESCE(c.raised_amount, 0),
+                            COALESCE((SELECT SUM(i.investment_amount)
+                                      FROM investments i
+                                      WHERE i.company_id = c.id
+                                        AND i.status = :approved_investment), 0)
+                        ) AS raised_amount,
                         c.profit_return_pct,
                         u.name AS founder_name,
                         u.profile_bio AS founder_bio
@@ -57,7 +63,7 @@ final class StartupRepo
                     LEFT JOIN users u ON u.id = c.owner_user_id
                     WHERE c.status = :status';
 
-            $params = ['status' => 'approved'];
+            $params = ['status' => 'approved', 'approved_investment' => 'approved'];
 
             if ($category !== null && $category !== '') {
                 $sql .= ' AND c.category = :category';
@@ -101,7 +107,13 @@ final class StartupRepo
                         c.telephone,
                         c.company_valuation,
                         c.funding_goal,
-                        c.raised_amount,
+                        GREATEST(
+                            COALESCE(c.raised_amount, 0),
+                            COALESCE((SELECT SUM(i.investment_amount)
+                                      FROM investments i
+                                      WHERE i.company_id = c.id
+                                        AND i.status = :approved_investment), 0)
+                        ) AS raised_amount,
                         c.minimum_investment,
                         c.profit_return_pct,
                         c.created_at,
@@ -117,6 +129,7 @@ final class StartupRepo
             $stmt->execute([
                 'id'     => $id,
                 'status' => 'approved',
+                'approved_investment' => 'approved',
             ]);
 
             $row = $stmt->fetch(PDO::FETCH_ASSOC);

@@ -1462,3 +1462,57 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 .legal-grid .company-info p {
     max-width: none;
 }
+
+/* Finanzierung auf den Startup-Karten und der Detailseite */
+.funding-summary {
+    padding: .9rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--canvas);
+}
+.funding-summary-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    color: var(--forest);
+    font-size: .84rem;
+}
+.funding-summary .funding-progress { margin-top: .55rem; }
+.funding-figures { margin-top: .65rem; }
+.funding-figures > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .2rem .75rem;
+    padding-block: .35rem;
+}
+.funding-figures > div + div { border-top: 1px solid var(--line); }
+.funding-figures dt { color: var(--muted); font-size: .85rem; }
+.funding-figures dd { color: var(--forest); font-weight: 750; }
+.funding-calculator-link { margin-block: .8rem .3rem; }
+
+.funding-calculator {
+    display: grid;
+    gap: .6rem;
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    scroll-margin-top: 1rem;
+}
+.funding-calculator label { font-size: .9rem; font-weight: 650; }
+.funding-calculator input {
+    width: 100%;
+    padding: .65rem;
+    border: 1px solid #819488;
+    border-radius: .55rem;
+    background: var(--surface);
+    color: var(--ink);
+}
+.funding-calculator output {
+    display: block;
+    color: var(--forest);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+.funding-calculator small { color: var(--muted); }
