@@ -252,18 +252,34 @@ try {
                                 <a href="index.php#startups">Startups ansehen</a>
                             </div>
                         <?php else: ?>
-                            <div class="idash-cards">
-                                <?php foreach ($group['items'] as $company): ?>
-                                    <article class="idash-card">
-                                        <span class="idash-tag"><?= $e($company['category']) ?></span>
-                                        <h3><?= $e($company['name']) ?></h3>
-                                        <p><?= $e($company['tagline']) ?></p>
-                                        <a href="company-details.php?id=<?= (int) $company['id'] ?>">
-                                            Profil ansehen <span class="visually-hidden" aria-hidden="true">↗</span>
-                                        </a>
-                                    </article>
-                                <?php endforeach; ?>
-                            </div>
+                        <div class="idash-cards">
+                        <?php foreach ($group['items'] as $company): ?>
+                            <article class="idash-card">
+                                <div class="idash-card-top">
+                                    <span class="idash-tag"><?= $e($company['category']) ?></span>
+                                    <?php if ($group['section'] === 'entdecken'): ?>
+                                        <form method="post" action="../actions/toggle-favorite.php" class="favorite-toggle-form">
+                                            <input type="hidden" name="company_id" value="<?= (int) $company['id'] ?>">
+                                            <button
+                                                type="submit"
+                                                class="heart-btn"
+                                                aria-pressed="false"
+                                                aria-label="<?= $e($company['name']) ?> auf Merkliste setzen"
+                                                title="Zur Merkliste hinzufügen"
+                                            >
+                                                <span class="heart-icon" aria-hidden="true">♡</span>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                                <h3><?= $e($company['name']) ?></h3>
+                                <p><?= $e($company['tagline']) ?></p>
+                                <a href="company-details.php?id=<?= (int) $company['id'] ?>">
+                                    Profil ansehen <span class="visually-hidden" aria-hidden="true">↗</span>
+                                </a>
+                            </article>
+                        <?php endforeach; ?>
+                        </div>
                         <?php endif; ?>
                     </section>
                 <?php endforeach; ?>
@@ -271,5 +287,35 @@ try {
         </div>
     </main>
     <?php require __DIR__ . '/../includes/footer.html'; ?>
+    <script>
+(() => {
+    document.querySelectorAll('.favorite-toggle-form').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = form.querySelector('.heart-btn');
+            const icon = form.querySelector('.heart-icon');
+            if (!button || !icon) return;
+
+            button.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' },
+                    body: new FormData(form),
+                });
+                const data = await response.json();
+                if (data.ok) {
+                    const isFav = Boolean(data.favorited);
+                    button.setAttribute('aria-pressed', String(isFav));
+                    button.classList.toggle('is-favorited', isFav);
+                    icon.textContent = isFav ? '♥' : '♡';
+                }
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+})();
+</script>
 </body>
 </html>
