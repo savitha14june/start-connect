@@ -2,19 +2,26 @@
 $loggedInUserId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $isLoggedIn = $loggedInUserId !== false;
 $userName = trim((string) ($_SESSION['user_name'] ?? ''));
+$userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
 ?>
 
 <header class="site-header">
     <div class="container header-inner">
-      
-
-        <span class="brand-icon" aria-hidden="true">↗</span>
-         StartConnect<span class="brand-dot">.</span>
+        <a class="brand" href="./index.php" aria-label="StartConnect – Startseite">
+                <span class="brand-icon" aria-hidden="true">↗</span>
+                StartConnect<span class="brand-dot">.</span>
         </a>
-        <nav class="main-nav" aria-label="Hauptnavigation">
 
-            <a href="startups.php">Startups</a>
-            <a href="investoren.php">Investoren</a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+            <?php if ($isLoggedIn && $userRole === 'investor'): ?>
+                <a href="dashboard-investoren.php">Investor-Dashboard</a>
+            <?php elseif ($isLoggedIn && $userRole === 'founder'): ?>
+                <a href="dashboard-founder.php">Gründer-Dashboard</a>
+            <?php else: ?>
+                <a href="startups.php">Startups</a>
+                <a href="investoren.php">Investoren</a>
+            <?php endif; ?>
+
             <a href="ueberuns.php">Über uns</a>
             <a href="kontakt.php">Kontakt</a>
 
