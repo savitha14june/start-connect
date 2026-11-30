@@ -23,9 +23,31 @@ if (!($pdo instanceof PDO)) {
 }
 
 $service = new StartupService(new StartupRepo($pdo, $logger));
+
+// Branche-Filter
 $categories = $service->getCategories();
-$selectedCategory = $service->resolveSelectedCategory($_GET['branche'] ?? '', $categories);
-$companies = $service->getCompanyCards($selectedCategory !== '' ? $selectedCategory : null);
+$selectedCategory = $service->resolveSelectedCategory(
+    $_GET['branche'] ?? '',
+    $categories
+);
+
+// Budget-Filter
+$budgetRanges = $service->getBudgetRanges();
+$selectedBudget = $service->resolveSelectedBudget(
+    $_GET['budget'] ?? '',
+    $budgetRanges
+);
+
+// Gewählten Budgetbereich ermitteln
+$budgetRange = $selectedBudget !== '' ? $budgetRanges[$selectedBudget] : null;
+
+// Startups laden
+$companies = $service->getCompanyCards(
+    $selectedCategory !== '' ? $selectedCategory : null,
+    $budgetRange['min'] ?? null,
+    $budgetRange['max'] ?? null
+);
+
 
 $reviews = [
     [
@@ -99,20 +121,44 @@ function escape(?string $value): string
                     <h2 id="directory-title">Startups entdecken</h2>
                     <p>Unternehmensprofile aus der Datenbank mit Branche, Team und Finanzierungsbedarf.</p>
                 </div>
-                <form class="filter" method="get" action="index.php#startups">
-                    <label for="industry">Branche</label>
-                    <div class="filter-controls">
-                        <select id="industry" name="branche">
-                            <option value="">Alle Branchen</option>
-                            <?php foreach ($categories as $category): ?>
-                                <option value="<?= escape($category) ?>"<?= $category === $selectedCategory ? ' selected' : '' ?>>
-                                    <?= escape($category) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button class="button button-dark" type="submit">Filtern</button>
-                    </div>
-                </form>
+             <form class="filter" method="get" action="index.php#startups">
+               <div class="filter-controls">
+
+                  <div class="filter-group">
+                   <label for="industry">Branche</label>
+                    <select id="industry" name="branche">
+                   <option value="">Alle Branchen</option>
+
+                    <?php foreach ($categories as $category): ?>
+                     <option value="<?= escape($category) ?>"
+                        <?= $category === $selectedCategory ? 'selected' : '' ?>>
+                        <?= escape($category) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+         </div>
+
+        <div class="filter-group">
+            <label for="budget">Finanzierungsbedarf</label>
+            <select id="budget" name="budget">
+                <option value="">Alle Budgets</option>
+
+                <?php foreach ($budgetRanges as $key => $range): ?>
+                    <option value="<?= escape($key) ?>"
+                        <?= $key === $selectedBudget ? 'selected' : '' ?>>
+                        <?= escape($range['label']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button class="button button-dark" type="submit">
+            Filtern
+        </button>
+        </div>
+
+        
+
+    </div>
+</form>
             </div>
 
             <p class="result-count">
@@ -120,6 +166,9 @@ function escape(?string $value): string
                 <?php if ($selectedCategory !== ''): ?>
                     <span>in <?= escape($selectedCategory) ?></span>
                 <?php endif; ?>
+                <?php if ($selectedBudget !== ''): ?>
+                    <span>.<?= escape($budgetRange['label'])?></span>
+                    <?php endif;  ?>
             </p>
 
             <div class="startup-grid">
