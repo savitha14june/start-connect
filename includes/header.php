@@ -5,7 +5,10 @@ $userName = (string) ($_SESSION['user_name'] ?? '');
 
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="index.php">StartConnect</a>
+        <a class="brand" href="index.php" aria-label="StartConnect – Startseite">
+                      <span class="brand-icon" aria-hidden="true">↗</span>
+                          StartConnect
+                    </a>
         <nav class="main-nav" aria-label="Hauptnavigation">
         
             <a href="index.php#startups">Startups</a>
