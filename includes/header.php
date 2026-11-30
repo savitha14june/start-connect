@@ -6,7 +6,8 @@ $userName = trim((string) ($_SESSION['user_name'] ?? ''));
 
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="index.php" aria-label="StartConnect – Startseite">
+      
+
         <span class="brand-icon" aria-hidden="true">↗</span>
          StartConnect<span class="brand-dot">.</span>
         </a>
