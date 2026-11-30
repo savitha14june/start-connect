@@ -1598,3 +1598,20 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
         grid-template-columns: 1fr;
     }
 }
+
+/* Founder Dashboard – Hero-Aktionen */
+.fdash-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.35rem;
+}
+
+.fdash-hero-outline {
+    border-color: #789587;
+    color: var(--surface);
+}
+
+.fdash-hero-outline:hover {
+    background: #244a3c;
+}
