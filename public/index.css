@@ -1560,3 +1560,136 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 .startup-card .card-top { flex-wrap: wrap; margin-bottom: .8rem; }
 .startup-card .location { margin: 0; }
 .startup-card .startup-idea { line-height: 1.55; overflow-wrap: anywhere; }
+
+/* Persönliche Daten bearbeiten & Benutzer-Badge */
+.profile-edit-container {
+    max-width: 34rem;
+}
+
+.profile-role-eyebrow {
+    justify-content: center;
+    color: #316449;
+    margin-bottom: .6rem;
+}
+
+.login-form .form-group label small {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.login-form textarea {
+    width: 100%;
+    padding: .8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    resize: vertical;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.login-form textarea:focus {
+    outline: none;
+    border-color: #397455;
+    box-shadow: 0 0 0 3px rgb(57 116 85 / 12%);
+}
+
+.login-form input:disabled {
+    background: var(--canvas);
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.profile-card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .85rem;
+}
+
+.user-session-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.user-greeting {
+    font-weight: 700;
+    color: var(--forest);
+}
+
+.user-edit-btn {
+    min-height: 2.25rem;
+    padding: .35rem .8rem;
+    font-size: .85rem;
+}
+
+.edit-profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+    margin-top: .3rem;
+}
+
+.edit-profile-actions button {
+    width: 100%;
+    min-height: 3.2rem;
+}
+
+@media (max-width: 36rem) {
+    .profile-card-row,
+    .edit-profile-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Founder Dashboard – Hero-Aktionen */
+.fdash-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.35rem;
+}
+
+.fdash-hero-outline {
+    border-color: #789587;
+    color: var(--surface);
+}
+
+.fdash-hero-outline:hover {
+    background: #244a3c;
+}
+
+.idash-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: .5rem;
+}
+
+.heart-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--forest);
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.heart-btn:hover {
+    border-color: #295542;
+    background: var(--canvas);
+}
+
+.heart-btn.is-favorited {
+    border-color: #b91c1c;
+    background: #fef2f2;
+    color: #b91c1c;
+}
