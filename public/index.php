@@ -174,17 +174,49 @@ function escape(?string $value): string
             <div class="startup-grid">
                 <?php foreach ($companies as $company): ?>
                     <?php $detailUrl = 'company-details.php?id=' . rawurlencode($company['id']); ?>
+                    <?php
+                    $bildpfade = [];
+                    foreach (['cover_path', 'logo_path'] as $feld) {
+                        $uploadUrl = $company[$feld === 'cover_path' ? 'cover_url' : 'logo_url'];
+                        if ($uploadUrl !== '') {
+                            $bildpfade[$feld] = $uploadUrl;
+                            continue;
+                        }
+
+                        $pfad = $company[$feld];
+                        $bildpfade[$feld] = preg_match('~^images/startups/[a-zA-Z0-9_-]+[.](webp|png|jpe?g)$~i', $pfad)
+                            && is_file(__DIR__ . '/' . $pfad)
+                            ? $pfad
+                            : '';
+                    }
+                    ?>
                     <article class="startup-card startup-card-clickable" data-href="<?= escape($detailUrl) ?>">
-                        <div class="card-top">
-                            <span class="startup-logo" aria-hidden="true"><?= escape($company['initials']) ?></span>
-                            <span class="industry"><?= escape($company['category']) ?></span>
+                        <div class="startup-card-media">
+                            <?php if ($bildpfade['cover_path'] !== ''): ?>
+                                <img class="startup-card-cover" src="<?= escape($bildpfade['cover_path']) ?>"
+                                     alt="" loading="lazy" decoding="async">
+                            <?php endif; ?>
+
+                            <div class="startup-card-logo" aria-hidden="true">
+                                <?php if ($bildpfade['logo_path'] !== ''): ?>
+                                    <img src="<?= escape($bildpfade['logo_path']) ?>"
+                                         alt="" loading="lazy" decoding="async">
+                                <?php else: ?>
+                                    <span><?= escape($company['initials']) ?></span>
+                                <?php endif; ?>
+                            </div>
                         </div>
+
+                        <div class="card-top">
+                            <span class="industry"><?= escape($company['category']) ?></span>
+                            <span class="location"><?= escape($company['address']) ?></span>
+                        </div>
+
                         <h3>
                             <a class="startup-card-link" href="<?= escape($detailUrl) ?>">
                                 <?= escape($company['name']) ?>
                             </a>
                         </h3>
-                        <p class="location"><?= escape($company['address']) ?></p>
                         <p class="startup-idea"><?= escape($company['summary']) ?></p>
                         <div class="funding-summary" data-funding-id="<?= escape($company['id']) ?>">
                             <div data-funding-fortschritt <?= $company['progress_pct'] === '' ? 'hidden' : '' ?>>

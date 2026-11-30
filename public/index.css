@@ -1516,3 +1516,47 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     font-weight: 800;
 }
 .funding-calculator small { color: var(--muted); }
+
+/* Startseite – Fotos, Logos und Kurzvorstellung auf den Startup-Karten */
+.startup-card {
+    --card-padding: clamp(1.15rem, 2.2vw, 1.7rem);
+    overflow: hidden;
+    padding: var(--card-padding);
+}
+
+.startup-card-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) 1.65rem;
+    background: radial-gradient(ellipse at 80% 20%, #397455, transparent 70%), var(--forest);
+}
+
+.startup-card-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.startup-card-logo {
+    position: absolute;
+    right: var(--card-padding);
+    bottom: -.9rem;
+    display: grid;
+    place-items: center;
+    width: 3.65rem;
+    height: 3.65rem;
+    padding: .4rem;
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--forest);
+    box-shadow: var(--shadow);
+    font-weight: 800;
+}
+
+.startup-card-logo:has(img) { background: var(--surface); }
+.startup-card-logo img { width: 100%; height: 100%; object-fit: contain; }
+.startup-card .card-top { flex-wrap: wrap; margin-bottom: .8rem; }
+.startup-card .location { margin: 0; }
+.startup-card .startup-idea { line-height: 1.55; overflow-wrap: anywhere; }

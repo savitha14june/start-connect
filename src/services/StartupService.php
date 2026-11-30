@@ -121,7 +121,8 @@ final class StartupService
             $name = (string) ($row['name'] ?? '');
             $description = trim((string) ($row['description'] ?? ''));
             $tagline = trim((string) ($row['tagline'] ?? ''));
-            $summary = $description !== '' ? $description : $tagline;
+            $pitch = trim((string) ($row['short_pitch'] ?? ''));
+            $summary = $pitch !== '' ? $pitch : ($description !== '' ? $description : $tagline);
 
             $founderName = trim((string) ($row['founder_name'] ?? ''));
             $founderBio = trim((string) ($row['founder_bio'] ?? ''));
@@ -140,6 +141,10 @@ final class StartupService
                 'category' => (string) ($row['category'] ?? ''),
                 'address'  => (string) ($row['address'] ?? ''),
                 'summary'  => $summary,
+                'cover_path' => (string) ($row['cover_path'] ?? ''),
+                'logo_path' => (string) ($row['logo_path'] ?? ''),
+                'cover_url' => !empty($row['has_cover']) ? 'startup-image.php?id=' . (int) $row['id'] . '&kind=cover' : '',
+                'logo_url' => !empty($row['has_logo']) ? 'startup-image.php?id=' . (int) $row['id'] . '&kind=logo' : '',
                 ...$this->getFundingMetrics($row),
                 'team'     => $team,
             ];

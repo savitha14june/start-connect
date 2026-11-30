@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $formError = 'Datenbankverbindung nicht verfügbar. Bitte versuche es später erneut.';
         } else {
             $service = new CompanySignupService(new CompanySignupRepo($pdo, $logger));
-            $result = $service->register($_POST);
+            $result = $service->register($_POST, $_FILES);
 
             if ($result['ok']) {
                 $_SESSION['company_signup_success'] = true;
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 <?php endif; ?>
 
-                <form class="contact-form" method="post" action="signup-company.php#registrierung">
+                <form class="contact-form" method="post" enctype="multipart/form-data" action="signup-company.php#registrierung">
                     <input type="hidden" name="token" value="<?= h($_SESSION['signup_company_token']) ?>">
 
                     <?php foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]): ?>
@@ -158,6 +158,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <?php endif; ?>
 
                             <?php if ($invalid): ?>
+                                <p id="<?= h($name) ?>-error" class="contact-error"><?= h($errors[$name]) ?></p>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <?php foreach (['cover' => 'Titelfoto', 'logo' => 'Startup-Logo'] as $name => $label): ?>
+                        <div class="contact-field">
+                            <label for="<?= h($name) ?>"><?= h($label) ?> <small>(optional)</small></label>
+                            <input id="<?= h($name) ?>" name="<?= h($name) ?>" type="file"
+                                   accept="image/jpeg,image/png" aria-describedby="<?= h($name) ?>-hilfe<?= isset($errors[$name]) ? ' ' . h($name) . '-error' : '' ?>"
+                                   <?= isset($errors[$name]) ? 'aria-invalid="true"' : '' ?>>
+                            <small id="<?= h($name) ?>-hilfe">JPG oder PNG, bis zu 2 MB und 2.500 Pixel je Seite.</small>
+                            <?php if (isset($errors[$name])): ?>
                                 <p id="<?= h($name) ?>-error" class="contact-error"><?= h($errors[$name]) ?></p>
                             <?php endif; ?>
                         </div>

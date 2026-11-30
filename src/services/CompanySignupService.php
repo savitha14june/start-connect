@@ -13,7 +13,7 @@ final class CompanySignupService
      * @param array<string, string> $input
      * @return array{ok: bool, errors: array<string, string>, formError: string, userId: ?int, companyId: ?int}
      */
-    public function register(array $input): array
+    public function register(array $input, array $files = []): array
     {
         $errors = [];
 
@@ -84,6 +84,20 @@ final class CompanySignupService
         $minInvestment = $this->parseDecimal($minInvestRaw, 'minimum_investment', $errors);
         $profitReturnPct = $this->parseDecimal($returnPctRaw, 'profit_return_pct', $errors);
 
+        $images = [];
+        foreach (['cover', 'logo'] as $kind) {
+            $file = $files[$kind] ?? null;
+            if ($file === null || ($file['error'] ?? null) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+
+            try {
+                $images[$kind] = $this->readImage($file);
+            } catch (RuntimeException $error) {
+                $errors[$kind] = $error->getMessage();
+            }
+        }
+
         if ($errors !== []) {
             return [
                 'ok'        => false,
@@ -130,7 +144,8 @@ final class CompanySignupService
                     'iban'               => $iban !== '' ? mb_substr($iban, 0, 50, 'UTF-8') : null,
                     'account_holder'     => $accountHolder !== '' ? mb_substr($accountHolder, 0, 150, 'UTF-8') : ($founderName !== '' ? $founderName : null),
                     'status'             => 'pending',
-                ]
+                ],
+                $images
             );
 
             return [
@@ -149,6 +164,60 @@ final class CompanySignupService
                 'companyId' => null,
             ];
         }
+    }
+
+    /** @return array{mime: string, data: string} */
+    private function readImage(mixed $file): array
+    {
+        if (!is_array($file) || ($file['error'] ?? null) !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Das Bild konnte nicht hochgeladen werden.');
+        }
+
+        $tmp = $file['tmp_name'] ?? null;
+        if (!is_string($tmp) || !is_uploaded_file($tmp)) {
+            throw new RuntimeException('Der Bild-Upload ist ungültig.');
+        }
+
+        $size = filesize($tmp);
+        if ($size === false || $size < 1 || $size > 2 * 1024 * 1024) {
+            throw new RuntimeException('Das Bild darf höchstens 2 MB groß sein.');
+        }
+
+        $info = @getimagesize($tmp);
+        if ($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+            throw new RuntimeException('Bitte wähle ein gültiges JPG- oder PNG-Bild.');
+        }
+        if ($info[0] > 2500 || $info[1] > 2500) {
+            throw new RuntimeException('Das Bild darf auf jeder Seite höchstens 2.500 Pixel haben.');
+        }
+        if (!function_exists('imagecreatefromstring')) {
+            throw new RuntimeException('Der Server kann Bilder gerade nicht verarbeiten.');
+        }
+
+        $original = file_get_contents($tmp);
+        $image = $original === false ? false : @imagecreatefromstring($original);
+        if ($image === false) {
+            throw new RuntimeException('Das Bild ist beschädigt oder kann nicht gelesen werden.');
+        }
+
+        // Nur neu kodierte Bilddaten speichern, keine hochgeladenen Originaldateien.
+        $isPng = $info[2] === IMAGETYPE_PNG;
+        ob_start();
+        try {
+            if ($isPng) {
+                imagesavealpha($image, true);
+            }
+            $encoded = $isPng ? @imagepng($image) : @imagejpeg($image, null, 85);
+            $data = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        if (!$encoded || !is_string($data) || $data === '' || strlen($data) > 2 * 1024 * 1024) {
+            throw new RuntimeException('Bitte verwende ein kleineres Bild.');
+        }
+
+        return ['mime' => $isPng ? 'image/png' : 'image/jpeg', 'data' => $data];
     }
 
     /**
