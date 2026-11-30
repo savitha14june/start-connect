@@ -154,7 +154,13 @@ public function findApprovedCompanies(
                         c.telephone,
                         c.company_valuation,
                         c.funding_goal,
-                        c.raised_amount,
+                        GREATEST(
+                            COALESCE(c.raised_amount, 0),
+                            COALESCE((SELECT SUM(i.investment_amount)
+                                      FROM investments i
+                                      WHERE i.company_id = c.id
+                                        AND i.status = :approved_investment), 0)
+                        ) AS raised_amount,
                         c.minimum_investment,
                         c.profit_return_pct,
                         c.created_at,
@@ -170,6 +176,7 @@ public function findApprovedCompanies(
             $stmt->execute([
                 'id'     => $id,
                 'status' => 'approved',
+                'approved_investment' => 'approved',
             ]);
 
             $row = $stmt->fetch(PDO::FETCH_ASSOC);

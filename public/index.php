@@ -186,10 +186,25 @@ function escape(?string $value): string
                         </h3>
                         <p class="location"><?= escape($company['address']) ?></p>
                         <p class="startup-idea"><?= escape($company['summary']) ?></p>
-                        <dl class="funding">
-                            <dt>Finanzierungsbedarf</dt>
-                            <dd><?= escape($company['funding']) ?></dd>
-                        </dl>
+                        <div class="funding-summary" data-funding-id="<?= escape($company['id']) ?>">
+                            <div data-funding-fortschritt <?= $company['progress_pct'] === '' ? 'hidden' : '' ?>>
+                                <div class="funding-summary-heading">
+                                    <span>Finanzierungsfortschritt</span>
+                                    <strong><?= escape($company['progress_pct']) ?> %</strong>
+                                </div>
+                                <progress class="funding-progress" max="100" value="<?= escape($company['progress_pct'] !== '' ? $company['progress_pct'] : '0') ?>"
+                                          aria-label="Finanzierungsfortschritt"></progress>
+                            </div>
+
+                            <dl class="funding-figures">
+                                <div><dt>Investiert</dt><dd data-funding-investiert><?= escape($company['raised_amount']) ?></dd></div>
+                                <div><dt>Finanzierungsziel</dt><dd data-funding-ziel><?= escape($company['funding_goal']) ?></dd></div>
+                                <div><dt>Noch offen</dt><dd data-funding-offen><?= escape($company['remaining_amount']) ?></dd></div>
+                            </dl>
+                        </div>
+                        <a class="text-link funding-calculator-link" href="<?= escape($detailUrl) ?>#anteilsrechner">
+                            Anteil berechnen <span aria-hidden="true">↗</span>
+                        </a>
                         <details>
                             <summary>Team kennenlernen</summary>
                             <p><?= escape($company['team']) ?></p>
@@ -261,5 +276,6 @@ function escape(?string $value): string
         });
     });
     </script>
+    <script src="funding-live.js" defer></script>
 </body>
 </html>
