@@ -11,14 +11,13 @@ class UserRepo
         $this->pdo = $pdo;
     }
 
-//
     public function findByEmail(string $email): ?array
     {
         $sql = 'SELECT * FROM users WHERE email = :email LIMIT 1';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            'email' => $email
+            'email' => $email,
         ]);
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -26,17 +25,16 @@ class UserRepo
         return $user ?: null;
     }
 
-    // 
     public function findById(int $id): ?array
     {
-        $sql = 'SELECT id, name, email, role, address, telephone, profile_bio, created_at
+        $sql = 'SELECT id, name, email, role, address, telephone, profile_bio, card_last4, card_expiry, created_at
                 FROM users
                 WHERE id = :id
                 LIMIT 1';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            'id' => $id
+            'id' => $id,
         ]);
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -44,13 +42,12 @@ class UserRepo
         return $user ?: null;
     }
 
-//
     public function create(array $data): int
     {
         $sql = 'INSERT INTO users
-                (name, email, password_hash, role, address, telephone, profile_bio)
+                (name, email, password_hash, role, address, telephone, profile_bio, card_last4, card_expiry)
                 VALUES
-                (:name, :email, :password_hash, :role, :address, :telephone, :profile_bio)';
+                (:name, :email, :password_hash, :role, :address, :telephone, :profile_bio, :card_last4, :card_expiry)';
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -62,8 +59,34 @@ class UserRepo
             'address'       => $data['address'] ?? null,
             'telephone'     => $data['telephone'] ?? null,
             'profile_bio'   => $data['profile_bio'] ?? null,
+            'card_last4'    => $data['card_last4'] ?? null,
+            'card_expiry'   => $data['card_expiry'] ?? null,
         ]);
 
         return (int) $this->pdo->lastInsertId();
+    }
+
+    public function updatePersonalDetails(int $id, array $data): bool
+    {
+        $sql = 'UPDATE users
+                SET name = :name,
+                    address = :address,
+                    telephone = :telephone,
+                    profile_bio = :profile_bio,
+                    card_last4 = :card_last4,
+                    card_expiry = :card_expiry
+                WHERE id = :id';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            'id'          => $id,
+            'name'        => $data['name'],
+            'address'     => $data['address'] !== '' ? $data['address'] : null,
+            'telephone'   => $data['telephone'] !== '' ? $data['telephone'] : null,
+            'profile_bio' => $data['profile_bio'] !== '' ? $data['profile_bio'] : null,
+            'card_last4'  => $data['card_last4'] !== '' ? $data['card_last4'] : null,
+            'card_expiry' => $data['card_expiry'] !== '' ? $data['card_expiry'] : null,
+        ]);
     }
 }

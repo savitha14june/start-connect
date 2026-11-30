@@ -1,6 +1,7 @@
 <?php
-$isLoggedIn = isset($_SESSION['user_id']);
-$userName = (string) ($_SESSION['user_name'] ?? '');
+$loggedInUserId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$isLoggedIn = $loggedInUserId !== false;
+$userName = trim((string) ($_SESSION['user_name'] ?? ''));
 ?>
 
 <header class="site-header">
@@ -18,9 +19,19 @@ $userName = (string) ($_SESSION['user_name'] ?? '');
             <a href="kontakt.php">Kontakt</a>
 
             <?php if ($isLoggedIn): ?>
-                <span class="header-user">
-                    Willkommen, <?= htmlspecialchars($userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>!
-                </span>
+                <div class="user-session-bar">
+                    <span class="header-user user-greeting">
+                        Willkommen, <?= htmlspecialchars($userName !== '' ? $userName : 'Nutzer', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>!
+                    </span>
+
+                    <a
+                        href="edit-profile.php"
+                        class="button button-outline user-edit-btn"
+                        aria-label="Persönliche Daten bearbeiten"
+                    >
+                        Bearbeiten
+                    </a>
+                </div>
 
                 <a class="button button-dark" href="../actions/logout.php">
                     Abmelden
@@ -103,5 +114,3 @@ $userName = (string) ($_SESSION['user_name'] ?? '');
         })();
     </script>
 <?php endif; ?>
-
-

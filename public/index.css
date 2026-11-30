@@ -1516,3 +1516,85 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     font-weight: 800;
 }
 .funding-calculator small { color: var(--muted); }
+
+/* Persönliche Daten bearbeiten & Benutzer-Badge */
+.profile-edit-container {
+    max-width: 34rem;
+}
+
+.profile-role-eyebrow {
+    justify-content: center;
+    color: #316449;
+    margin-bottom: .6rem;
+}
+
+.login-form .form-group label small {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.login-form textarea {
+    width: 100%;
+    padding: .8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    resize: vertical;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.login-form textarea:focus {
+    outline: none;
+    border-color: #397455;
+    box-shadow: 0 0 0 3px rgb(57 116 85 / 12%);
+}
+
+.login-form input:disabled {
+    background: var(--canvas);
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.profile-card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .85rem;
+}
+
+.user-session-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.user-greeting {
+    font-weight: 700;
+    color: var(--forest);
+}
+
+.user-edit-btn {
+    min-height: 2.25rem;
+    padding: .35rem .8rem;
+    font-size: .85rem;
+}
+
+.edit-profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+    margin-top: .3rem;
+}
+
+.edit-profile-actions button {
+    width: 100%;
+    min-height: 3.2rem;
+}
+
+@media (max-width: 36rem) {
+    .profile-card-row,
+    .edit-profile-actions {
+        grid-template-columns: 1fr;
+    }
+}
