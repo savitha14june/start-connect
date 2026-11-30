@@ -39,20 +39,18 @@ $statusLabels = [
 $loadError = false;
 
 try {
-$pdo = require __DIR__ . '/../config/db.php';
+    $pdo = require __DIR__ . '/../config/db.php';
 
-$founderName = trim((string) ($_SESSION['user_name'] ?? '')) ?: 'Gründer/in';
+    $stmtCompanies = $pdo->prepare(
+        'SELECT id, name, tagline, category, funding_goal, raised_amount, status, created_at
+         FROM companies
+         WHERE owner_user_id = :owner_user_id
+         ORDER BY created_at DESC'
+    );
+    $stmtCompanies->execute(['owner_user_id' => (int) $founderId]);
+    $companies = $stmtCompanies->fetchAll();
 
-$stmtCompanies = $pdo->prepare(
-    'SELECT id, name, tagline, category, funding_goal, raised_amount, status, created_at
-     FROM companies
-     WHERE owner_user_id = :owner_user_id
-     ORDER BY created_at DESC'
-);
-$stmtCompanies->execute(['owner_user_id' => (int) $founderId]);
-$companies = $stmtCompanies->fetchAll();
-
-$stmtInvestors = $pdo->prepare(
+    $stmtInvestors = $pdo->prepare(
         'SELECT i.id,
                 i.company_id,
                 c.name AS company_name,
@@ -70,17 +68,6 @@ $stmtInvestors = $pdo->prepare(
     );
     $stmtInvestors->execute(['owner_user_id' => (int) $founderId]);
     $investors = $stmtInvestors->fetchAll(PDO::FETCH_ASSOC);
-
-// $stmtMessages = $pdo->prepare(
-//     'SELECT cm.id, cm.name AS sender_name, cm.email AS sender_email, cm.subject,
-//             cm.message, cm.status, cm.created_at, c.name AS company_name
-//      FROM contact_messages cm
-//      INNER JOIN companies c ON c.id = cm.company_id
-//      WHERE c.owner_user_id = :owner_user_id
-//      ORDER BY cm.created_at DESC'
-// );
-// $stmtMessages->execute(['owner_user_id' => (int) $founderId]);
-// $messages = $stmtMessages->fetchAll();
 } catch (PDOException $error) {
     error_log('Founder dashboard: ' . $error->getMessage());
     http_response_code(503);
@@ -95,7 +82,8 @@ $stmtInvestors = $pdo->prepare(
     <title>Gründer / Unternehmen-Dashboard · StartConnect</title>
     <link rel="stylesheet" href="index.css">
 </head>
- <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
     <?php require __DIR__ . '/../includes/header.php'; ?>
     <main id="inhalt" class="idash">
         <div class="idash-hero">
@@ -104,43 +92,54 @@ $stmtInvestors = $pdo->prepare(
                 <p>Deine Unternehmen, gespeicherten Startups und neue Profile auf einen Blick.</p>
             </div>
         </div>
+
         <div class="container idash-main">
-            <section class="idash-section" id="portfolio" aria-labelledby="portfolio-title">
-                    <h2 id="portfolio-title">Meine Startups (<?= count($companies) ?>)</h2>
-            <section class="dashboard-section">           
-
-            <?php if (empty($companies)): ?>
-                <p>Es sind noch keine Unternehmen für Ihr Konto hinterlegt.</p>
+            <?php if ($loadError): ?>
+                <p class="idash-section idash-error" role="alert">Dein Dashboard konnte gerade nicht geladen werden. Bitte versuche es später erneut.</p>
             <?php else: ?>
-                <div class="dashboard-table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Kategorie</th>
-                            <th>Finanzierungsziel</th>
-                            <th>Bereits eingesammelt</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($companies as $company): ?>
-                            <tr>
-                                <td><?= htmlspecialchars((string) $company['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) $company['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                                <td><?= number_format((float) ($company['funding_goal'] ?? 0), 2, ',', '.') ?> €</td>
-                                <td><?= number_format((float) ($company['raised_amount'] ?? 0), 2, ',', '.') ?> €</td>
-                                <td><?= htmlspecialchars((string) $company['status'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-                </div>
-            <?php endif; ?>
-        </section>
-        </section>
+                    <section class="idash-section" id="portfolio" aria-labelledby="portfolio-title">
+                    <h2 id="portfolio-title">Meine Startups (<?= count($companies) ?>)</h2>
+                    <div class="idash-panel">
+                        <?php if (empty($companies)): ?>
+                            <p>Es sind noch keine Unternehmen für Ihr Konto hinterlegt.</p>
+                        <?php else: ?>
+                            <div class="idash-table-wrap" tabindex="0" role="region" aria-label="Tabelle der eigenen Startups">
+                                <table class="idash-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Name</th>
+                                            <th scope="col">Kategorie</th>
+                                            <th scope="col">Finanzierungsziel</th>
+                                            <th scope="col">Bereits eingesammelt</th>
+                                            <th scope="col">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($companies as $company): ?>
+                                            <?php
+                                            $rawCompanyStatus = (string) ($company['status'] ?? 'pending');
+                                            $companyStatusText = $statusLabels[$rawCompanyStatus] ?? $rawCompanyStatus;
+                                            ?>
+                                            <tr>
+                                                <th scope="row">
+                                                    <a href="company-details.php?id=<?= (int) $company['id'] ?>">
+                                                        <?= $e((string) $company['name']) ?>
+                                                    </a>
+                                                </th>
+                                                <td><?= $e((string) $company['category']) ?></td>
+                                                <td class="idash-money"><?= founderEuro($company['funding_goal'] ?? 0) ?></td>
+                                                <td class="idash-money"><?= founderEuro($company['raised_amount'] ?? 0) ?></td>
+                                                <td><span class="idash-tag"><?= $e($companyStatusText) ?></span></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </section>
 
-        <section class="idash-section" id="investoren" aria-labelledby="investors-title">
+                <section class="idash-section" id="investoren" aria-labelledby="investors-title">
                     <h2 id="investors-title">Investoren (<?= count($investors) ?>)</h2>
                     <p>Übersicht der Investoren, die in deine Startups investiert oder eine Anfrage gestellt haben.</p>
                     <div class="idash-panel">
@@ -188,45 +187,9 @@ $stmtInvestors = $pdo->prepare(
                         <?php endif; ?>
                     </div>
                 </section>
-
-        <!-- <section class="dashboard-section">
-            <h2>Eingehende Kontaktanfragen / Nachrichten (<?= count($messages) ?>)</h2>
-
-            <?php if (empty($messages)): ?>
-                <p>Aktuell liegen keine Nachrichten für Ihre Startups vor.</p>
-            <?php else: ?>
-                <div class="dashboard-table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Startup</th>
-                            <th>Absender</th>
-                            <th>Betreff</th>
-                            <th>Nachricht</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($messages as $msg): ?>
-                            <tr>
-                                <td><?= htmlspecialchars((string) $msg['company_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                                <td>
-                                    <?= htmlspecialchars((string) $msg['sender_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><br>
-                                    <small><?= htmlspecialchars((string) $msg['sender_email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></small>
-                                </td>
-                                <td><?= htmlspecialchars((string) $msg['subject'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) $msg['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) $msg['status'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-                </div>
             <?php endif; ?>
-        </section> -->
-    </div>
+        </div>
     </main>
-
     <?php require __DIR__ . '/../includes/footer.html'; ?>
 </body>
 </html>
