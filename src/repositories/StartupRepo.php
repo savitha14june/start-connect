@@ -179,6 +179,8 @@ public function findApprovedCompanies(
                         ) AS raised_amount,
                         c.minimum_investment,
                         c.profit_return_pct,
+                        c.iban,
+                        c.account_holder,
                         c.created_at,
                         u.name AS founder_name,
                         u.email AS founder_email,

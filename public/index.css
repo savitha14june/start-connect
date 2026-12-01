@@ -2499,3 +2499,181 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 .site-header .account-menu-icon > span {
     height: 3px;
 }
+
+/* Titelfotos für die öffentlichen Seiten */
+.section-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius, 1rem);
+}
+
+.section-photo-stack {
+    display: grid;
+    gap: .85rem;
+    min-width: 0;
+}
+
+.contact-photo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: center;
+}
+
+@media (max-width: 46rem) {
+    .contact-photo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Startseite, Über uns und Kontakt – Text über dem Titelfoto */
+.hero-photo-banner {
+    display: grid;
+    align-items: center;
+    min-height: clamp(29rem, 55vw, 43rem);
+    padding-block: clamp(3rem, 8vw, 6rem);
+    background-color: #102c24;
+    background-image:
+        linear-gradient(90deg, rgba(7, 27, 21, .22), rgba(7, 27, 21, .77) 50%, rgba(7, 27, 21, .3)),
+        var(--hero-photo);
+    background-position: center;
+    background-size: cover;
+    color: #fffefa;
+    text-align: center;
+}
+
+.hero-photo-home { --hero-photo: url("images/sections/startseite-hintergrund.webp"); }
+.hero-photo-about { --hero-photo: url("images/sections/ueberuns-hintergrund.webp"); }
+.hero-photo-contact { --hero-photo: url("images/sections/kontakt-hintergrund.webp"); }
+
+.hero-photo-banner > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.5rem;
+    padding-block: 0;
+}
+
+.hero-photo-banner h1 {
+    max-width: 20ch;
+    margin-inline: auto;
+    font-size: clamp(2.4rem, 6vw, 5.2rem);
+    text-wrap: balance;
+}
+
+.hero-photo-banner .eyebrow,
+.hero-photo-banner .hero-actions {
+    justify-content: center;
+}
+
+.hero-photo-banner .hero-copy > p:not(.eyebrow),
+.hero-photo-banner .about-lead,
+.hero-photo-banner .contact-lead {
+    max-width: 55ch;
+    margin-inline: auto;
+    color: #f0f7f2;
+}
+
+.hero-photo-banner .hero-actions .text-link {
+    color: #fffefa;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+
+.hero-photo-banner .about-hero-panel {
+    max-width: 42rem;
+    margin-inline: auto;
+    background: rgba(12, 38, 29, .92);
+}
+
+@media (max-width: 40rem) {
+    .hero-photo-banner {
+        background-image: linear-gradient(rgba(7, 27, 21, .68), rgba(7, 27, 21, .8)), var(--hero-photo);
+    }
+}
+
+
+/* Titelfotos für Startup-Übersicht, Investoren und Gründer */
+.hero-photo-directory { --hero-photo: url("images/sections/entdecken.webp"); }
+.hero-photo-investor { --hero-photo: url("images/sections/investoren.webp"); }
+.hero-photo-founder { --hero-photo: url("images/sections/startups.webp"); }
+
+.investor-page .hero.hero-photo-investor {
+    background-image:
+        linear-gradient(90deg, rgba(7, 27, 21, .66), rgba(7, 27, 21, .85) 50%, rgba(7, 27, 21, .66)),
+        var(--hero-photo);
+}
+
+.investor-page .hero-photo-investor > .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0;
+}
+
+.hero-photo-founder {
+    background-image:
+        linear-gradient(90deg, rgba(7, 27, 21, .66), rgba(7, 27, 21, .85) 50%, rgba(7, 27, 21, .66)),
+        var(--hero-photo);
+}
+
+.investor-page .hero-photo-investor .hero-copy,
+.hero-photo-founder .founder-lead {
+    max-width: 55ch;
+    margin-inline: auto;
+}
+
+
+/* Beispielprofil unter dem Gründerfoto und Mindestanlage */
+.founder-example {
+    padding-top: clamp(2rem, 5vw, 4rem);
+}
+
+.founder-example .founder-preview {
+    max-width: 46rem;
+    margin-inline: auto;
+}
+
+.investor-page .hero-photo-investor .button-primary {
+    margin-top: 1.25rem;
+}
+
+.investment-minimum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    width: fit-content;
+    margin-top: 1.25rem;
+    padding: .8rem 1rem;
+    border: 1px solid #d2ded3;
+    border-radius: .9rem;
+    background: #eaf0e6;
+    color: #102c24;
+}
+
+.investment-minimum strong {
+    padding: .3rem .7rem;
+    border-radius: .45rem;
+    background: #102c24;
+    color: #fffefa;
+    font-size: 1.15rem;
+    white-space: nowrap;
+}
+
+.investment-minimum p {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.45;
+}
+
+/* Helle Schrift für das WärmeWerk-Beispielprofil */
+.founder-example .founder-preview h2,
+.founder-example .founder-preview dd {
+    color: #fffefa;
+}
+
+.founder-example .founder-preview dt {
+    color: #d3e8da;
+}

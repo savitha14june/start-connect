@@ -196,8 +196,8 @@ final class CompanySignupService
         }
 
         $size = filesize($tmp);
-        if ($size === false || $size < 1 || $size > 2 * 1024 * 1024) {
-            throw new RuntimeException('Das Bild darf höchstens 2 MB groß sein.');
+        if ($size === false || $size < 1 || $size > 700_000) {
+            throw new RuntimeException('Das Bild darf höchstens 700 KB groß sein.');
         }
 
         $info = @getimagesize($tmp);
@@ -230,8 +230,8 @@ final class CompanySignupService
             ob_end_clean();
         }
 
-        if (!$encoded || !is_string($data) || $data === '' || strlen($data) > 2 * 1024 * 1024) {
-            throw new RuntimeException('Bitte verwende ein kleineres Bild.');
+        if (!$encoded || !is_string($data) || $data === '' || strlen($data) > 700_000) {
+            throw new RuntimeException('Das verarbeitete Bild ist größer als 700 KB. Bitte lade ein kleineres JPG oder PNG hoch.');
         }
 
         return ['mime' => $isPng ? 'image/png' : 'image/jpeg', 'data' => $data];
@@ -252,6 +252,13 @@ final class CompanySignupService
             return null;
         }
 
-        return number_format((float) $normalized, 2, '.', '');
+        $value = number_format((float) $normalized, 2, '.', '');
+        $limit = $field === 'profit_return_pct' ? 999.99 : 9999999999999.99;
+        if (!is_finite((float) $normalized) || (float) $value > $limit) {
+            $errors[$field] = 'Dieser Wert ist zu groß.';
+            return null;
+        }
+
+        return $value;
     }
 }

@@ -26,10 +26,9 @@ $registrationAvailable = is_file(__DIR__ . '/register.php');
     <?php require __DIR__ . '/../includes/header.php'; ?>
 
     <main id="inhalt" class="investor-page">
-        <section class="hero" aria-labelledby="hero-titel">
+        <section class="hero hero-photo-banner hero-photo-investor" aria-labelledby="hero-titel">
             <div class="container hero-inner">
                 <div>
-                    <p class="kicker">Investoren</p>
                     <h1 id="hero-titel">In Startups <em>investieren.</em></h1>
                     <p class="hero-copy">
                         Lerne Gründerteams kennen, prüfe ihre Finanzierungsangebote
@@ -38,16 +37,15 @@ $registrationAvailable = is_file(__DIR__ . '/register.php');
                     <a class="button button-primary" href="#ablauf">So funktioniert’s <span aria-hidden="true">↓</span></a>
                 </div>
 
-                <aside class="minimum" aria-label="Mindestanlage">
-                    <span>Vorgesehener Mindestbetrag</span>
-                    <strong>200 €</strong>
-                    <p>Pro Investment. Die Bedingungen findest du im jeweiligen Angebot.</p>
-                </aside>
             </div>
         </section>
 
         <section id="ablauf" class="container section" aria-labelledby="ablauf-titel">
             <h2 id="ablauf-titel">So funktioniert eine Beteiligung</h2>
+            <aside class="investment-minimum" aria-label="Mindestanlage">
+                <strong>200&nbsp;€</strong>
+                <p>Vorgesehener Mindestbetrag pro Investment.<br>Die Bedingungen findest du im jeweiligen Angebot.</p>
+            </aside>
             <ol class="steps">
                 <li>
                     <h3>Startups entdecken</h3>

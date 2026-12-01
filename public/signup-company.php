@@ -169,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <input id="<?= h($name) ?>" name="<?= h($name) ?>" type="file" required
                                    accept="image/jpeg,image/png" aria-describedby="<?= h($name) ?>-hilfe<?= isset($errors[$name]) ? ' ' . h($name) . '-error' : '' ?>"
                                    <?= isset($errors[$name]) ? 'aria-invalid="true"' : '' ?>>
-                            <small id="<?= h($name) ?>-hilfe">JPG oder PNG, bis zu 2 MB und 2.500 Pixel je Seite.</small>
+                            <small id="<?= h($name) ?>-hilfe">JPG oder PNG, maximal 700 KB und 2.500 Pixel je Seite.</small>
                             <?php if (isset($errors[$name])): ?>
                                 <p id="<?= h($name) ?>-error" class="contact-error"><?= h($errors[$name]) ?></p>
                             <?php endif; ?>

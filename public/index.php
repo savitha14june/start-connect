@@ -9,44 +9,48 @@ require_once __DIR__ . '/../src/services/StartupService.php';
 
 use App\Logger;
 
-$logger = new Logger(__DIR__ . '/../logs/app.log');
+$showDirectory = defined('STARTCONNECT_DIRECTORY');
 
-$pdo = require __DIR__ . '/../config/db.php';
-if (!($pdo instanceof PDO) && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
-    $pdo = $GLOBALS['pdo'];
+if ($showDirectory) {
+    $logger = new Logger(__DIR__ . '/../logs/app.log');
+
+    $pdo = require __DIR__ . '/../config/db.php';
+    if (!($pdo instanceof PDO) && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+        $pdo = $GLOBALS['pdo'];
+    }
+
+    if (!($pdo instanceof PDO)) {
+        $logger->error('Database PDO instance missing in public/index.php');
+        http_response_code(500);
+        exit('Datenbankverbindung nicht verfügbar.');
+    }
+
+    $service = new StartupService(new StartupRepo($pdo, $logger));
+
+    // Branche-Filter
+    $categories = $service->getCategories();
+    $selectedCategory = $service->resolveSelectedCategory(
+        $_GET['branche'] ?? '',
+        $categories
+    );
+
+    // Budget-Filter
+    $budgetRanges = $service->getBudgetRanges();
+    $selectedBudget = $service->resolveSelectedBudget(
+        $_GET['budget'] ?? '',
+        $budgetRanges
+    );
+
+    // Gewählten Budgetbereich ermitteln
+    $budgetRange = $selectedBudget !== '' ? $budgetRanges[$selectedBudget] : null;
+
+    // Startups laden
+    $companies = $service->getCompanyCards(
+        $selectedCategory !== '' ? $selectedCategory : null,
+        $budgetRange['min'] ?? null,
+        $budgetRange['max'] ?? null
+    );
 }
-
-if (!($pdo instanceof PDO)) {
-    $logger->error('Database PDO instance missing in public/index.php');
-    http_response_code(500);
-    exit('Datenbankverbindung nicht verfügbar.');
-}
-
-$service = new StartupService(new StartupRepo($pdo, $logger));
-
-// Branche-Filter
-$categories = $service->getCategories();
-$selectedCategory = $service->resolveSelectedCategory(
-    $_GET['branche'] ?? '',
-    $categories
-);
-
-// Budget-Filter
-$budgetRanges = $service->getBudgetRanges();
-$selectedBudget = $service->resolveSelectedBudget(
-    $_GET['budget'] ?? '',
-    $budgetRanges
-);
-
-// Gewählten Budgetbereich ermitteln
-$budgetRange = $selectedBudget !== '' ? $budgetRanges[$selectedBudget] : null;
-
-// Startups laden
-$companies = $service->getCompanyCards(
-    $selectedCategory !== '' ? $selectedCategory : null,
-    $budgetRange['min'] ?? null,
-    $budgetRange['max'] ?? null
-);
 
 
 $reviews = [
@@ -81,7 +85,7 @@ function escape(?string $value): string
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="StartConnect bringt Gründerteams und Investoren zusammen. Entdecke Startup-Profile nach Branche, Team und Finanzierungsbedarf.">
-    <title>StartConnect – Startups und Investoren zusammenbringen</title>
+    <title><?= $showDirectory ? 'Startups entdecken · StartConnect' : 'StartConnect – Startups und Investoren zusammenbringen' ?></title>
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
@@ -90,38 +94,45 @@ function escape(?string $value): string
     <?php require __DIR__ . '/../includes/header.php'; ?>
 
     <main id="main">
-        <section class="hero" aria-labelledby="hero-title">
+        <?php if ($showDirectory): ?>
+            <section class="hero hero-photo-banner hero-photo-directory" aria-labelledby="hero-title">
+                <div class="container hero-inner">
+                    <div class="hero-copy">
+                        <p class="eyebrow">Startup-Übersicht</p>
+                        <h1 id="hero-title">Startups <em>entdecken.</em></h1>
+                        <p>Finde Projekte nach Branche und Finanzierungsbedarf.</p>
+                        <div class="hero-actions">
+                            <a class="button button-primary" href="#startups">Projekte ansehen ↓</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        <?php else: ?>
+        <section class="hero hero-photo-banner hero-photo-home" aria-labelledby="hero-title">
             <div class="container hero-inner">
                 <div class="hero-copy">
                     <p class="eyebrow"><span aria-hidden="true"></span> Für Gründerteams und Investoren</p>
                     <h1 id="hero-title">Gute Ideen brauchen <em>passende Partner.</em></h1>
                     <p>Entdecke Startups nach Branche, lerne ihre Teams kennen und finde heraus, welche Projekte zu deinem Investmentfokus passen.</p>
                     <div class="hero-actions">
-                        <a class="button button-primary" href="#startups">Startups entdecken <span aria-hidden="true">↗</span></a>
+                        <a class="button button-primary" href="startups-entdecken.php">Startups entdecken <span aria-hidden="true">↗</span></a>
                         <a class="text-link" href="#ablauf">Für Gründerteams <span aria-hidden="true">↓</span></a>
                     </div>
                 </div>
 
-                <div class="hero-art" aria-hidden="true">
-                    <div class="orbit orbit-outer"></div>
-                    <div class="orbit orbit-inner"></div>
-                    <div class="orbit-center">↗</div>
-                    <div class="orbit-label label-top"><span></span> Gründerteams</div>
-                    <div class="orbit-label label-bottom"><span></span> Investoren</div>
-                    <i class="orbit-point point-one"></i>
-                    <i class="orbit-point point-two"></i>
-                    <i class="orbit-point point-three"></i>
-                </div>
             </div>
         </section>
 
+        <?php endif; ?>
+
+        <?php if ($showDirectory): ?>
         <section id="startups" class="directory container" aria-labelledby="directory-title">
             <div class="section-heading">
                 <div>
                     <h2 id="directory-title">Startups entdecken</h2>
                     <p>Unternehmensprofile aus der Datenbank mit Branche, Team und Finanzierungsbedarf.</p>
                 </div>
-             <form class="filter" method="get" action="index.php#startups">
+             <form class="filter" method="get" action="startups-entdecken.php#startups">
                <div class="filter-controls">
 
                   <div class="filter-group">
@@ -246,6 +257,7 @@ function escape(?string $value): string
             </div>
         </section>
 
+        <?php else: ?>
         <section id="ablauf" class="process" aria-labelledby="process-title">
             <div class="container process-inner">
                 <h2 id="process-title">So funktioniert StartConnect</h2>
@@ -294,6 +306,7 @@ function escape(?string $value): string
                 <?php endforeach; ?>
             </div>
         </section>
+        <?php endif; ?>
     </main>
 
     <?php require __DIR__ . '/../includes/footer.html'; ?>

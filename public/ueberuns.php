@@ -25,7 +25,7 @@ require_once __DIR__ . '/../includes/session.php';
     <?php require __DIR__ . '/../includes/header.php'; ?>
 
     <main id="inhalt" class="about-page">
-        <section class="about-hero" aria-labelledby="about-titel">
+        <section class="about-hero hero-photo-banner hero-photo-about" aria-labelledby="about-titel">
             <div class="container about-hero-grid">
                 <div>
                     <p class="eyebrow">Über StartConnect</p>
@@ -37,15 +37,17 @@ require_once __DIR__ . '/../includes/session.php';
                     </p>
                 </div>
 
-                <aside class="about-hero-panel" aria-labelledby="projekt-titel">
-                    <h2 id="projekt-titel">Passende Finanzierungspartner finden</h2>
-                    <p>
-                        Wir prüfen die Identität der Gründerteams, bevor wir ihre Profile
-                        veröffentlichen. Investoren sehen auf einen Blick, wer hinter einer
-                        Geschäftsidee steht, wofür das Team Kapital sucht und welche
-                        Informationen zum Angebot vorliegen.
-                    </p>
-                </aside>
+                <div class="section-photo-stack">
+                    <aside class="about-hero-panel" aria-labelledby="projekt-titel">
+                        <h2 id="projekt-titel">Passende Finanzierungspartner finden</h2>
+                        <p>
+                            Wir prüfen die Identität der Gründerteams, bevor wir ihre Profile
+                            veröffentlichen. Investoren sehen auf einen Blick, wer hinter einer
+                            Geschäftsidee steht, wofür das Team Kapital sucht und welche
+                            Informationen zum Angebot vorliegen.
+                        </p>
+                    </aside>
+                </div>
             </div>
         </section>
 

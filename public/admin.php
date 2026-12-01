@@ -63,6 +63,19 @@ $totalInvestments = (int) $pdo->query(
     "SELECT COUNT(*) FROM investments"
 )->fetchColumn();
 
+header('Cache-Control: private, no-store');
+$_SESSION['approve_payment_token'] ??= bin2hex(random_bytes(32));
+$paymentNotice = $_SESSION['admin_payment_notice'] ?? '';
+unset($_SESSION['admin_payment_notice']);
+
+$pendingPayments = $pdo->query(
+    "SELECT i.id, c.name AS company_name, i.investment_amount, i.payment_received_at
+     FROM investments i JOIN companies c ON c.id = i.company_id
+     WHERE i.status = 'pending' AND i.payment_iban IS NOT NULL
+       AND i.payment_received_at IS NOT NULL
+     ORDER BY i.payment_received_at ASC, i.id ASC"
+)->fetchAll(PDO::FETCH_ASSOC);
+
 $pendingInvestments = (int) $pdo->query(
     "SELECT COUNT(*) FROM investments WHERE status = 'pending'"
 )->fetchColumn();
@@ -397,12 +410,44 @@ $openMessages = (int) $pdo->query(
                 </div>
             </div>
 
-            <div class="admin-placeholder">
-                <p>
-                    Hier werden die Investitionsanfragen
-                    und ihre jeweiligen Status angezeigt.
-                </p>
-            </div>
+            <?php if ($paymentNotice !== ''): ?>
+                <p role="status"><?= htmlspecialchars($paymentNotice, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+            <?php if (!$pendingPayments): ?>
+                <p>Aktuell wartet kein gemeldeter Zahlungseingang auf Freigabe.</p>
+            <?php else: ?>
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <caption>Vom Startup bestätigte Zahlungseingänge</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Antrag</th>
+                                <th scope="col">Startup</th>
+                                <th scope="col">Anlagebetrag</th>
+                                <th scope="col">Gemeldet am</th>
+                                <th scope="col">Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($pendingPayments as $payment): ?>
+                                <tr>
+                                    <th scope="row">SC-<?= (int) $payment['id'] ?></th>
+                                    <td><?= htmlspecialchars($payment['company_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= number_format((float) $payment['investment_amount'], 2, ',', '.') ?> €</td>
+                                    <td><?= htmlspecialchars($payment['payment_received_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td>
+                                        <form method="post" action="admin-investment-approve.php">
+                                            <input type="hidden" name="id" value="<?= (int) $payment['id'] ?>">
+                                            <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['approve_payment_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <button class="button button-dark" type="submit">Investment freigeben</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
 
         </section>
 

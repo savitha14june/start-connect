@@ -43,9 +43,11 @@ $form = array_fill_keys(array_keys($fields), '');
 $errors = [];
 $formError = '';
 $submitted = ($_SESSION['invest_success'] ?? false) === true;
+$submittedId = (int) ($_SESSION['invest_id'] ?? 0);
+$mailSent = (bool) ($_SESSION['invest_mail_sent'] ?? false);
 $submittedAmount = (string) ($_SESSION['invest_amount'] ?? '');
 
-unset($_SESSION['invest_success'], $_SESSION['invest_amount']);
+unset($_SESSION['invest_success'], $_SESSION['invest_amount'], $_SESSION['invest_id'], $_SESSION['invest_mail_sent']);
 $_SESSION['invest_token'] ??= bin2hex(random_bytes(32));
 
 function escape(?string $value): string
@@ -62,6 +64,12 @@ function formatEur(mixed $amount): string
     return number_format((float) $amount, 0, ',', '.') . ' €';
 }
 
+$investorId = (int) ($_SESSION['user_id'] ?? 0);
+$canApply = $investorId > 0 && ($_SESSION['user_role'] ?? '') === 'investor';
+$iban = strtoupper(preg_replace('/\s+/', '', (string) ($company['iban'] ?? '')));
+$hasPaymentDetails = preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/D', $iban) === 1
+    && trim((string) ($company['account_holder'] ?? '')) !== '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
     $token = $_POST['token'] ?? '';
 
@@ -74,16 +82,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
         $form[$name] = is_string($raw) ? trim($raw) : '';
     }
 
+    if (!$canApply || !$hasPaymentDetails) {
+        $formError = 'Für diese Anfrage brauchst du ein Investorenkonto und das Startup muss seine Bankdaten hinterlegt haben.';
+    }
+
     if ($formError === '') {
         $service = new InvestmentService(new InvestmentRepo($pdo, $logger));
-        $investorUserId = isset($_SESSION['user_id']) && is_int($_SESSION['user_id'])
-            ? $_SESSION['user_id']
-            : null;
-
-        $result = $service->submitInvestment($_POST, $company, $investorUserId);
+        $account = $pdo->prepare('SELECT email FROM users WHERE id = ?');
+        $account->execute([$investorId]);
+        $form['investor_email'] = (string) $account->fetchColumn();
+        $result = $service->submitInvestment($form, $company, $investorId);
 
         if ($result['ok']) {
             $_SESSION['invest_success'] = true;
+            $_SESSION['invest_id'] = (int) $result['investmentId'];
+            $sender = getenv('STARTCONNECT_MAIL_FROM');
+            $_SESSION['invest_mail_sent'] = false;
+            if (is_string($sender) && filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                try {
+                    $_SESSION['invest_mail_sent'] = @mail(
+                        $form['investor_email'],
+                        'StartConnect: Investitionsanfrage gespeichert',
+                        'Deine Anfrage SC-' . $_SESSION['invest_id']
+                        . ' wurde gespeichert. Die Zahlungsuebersicht findest du nach dem Login in deinem Dashboard.',
+                        ['From' => $sender, 'Content-Type' => 'text/plain; charset=UTF-8']
+                    );
+                } catch (Throwable) {
+                    error_log('StartConnect: Investitionsmail konnte nicht versendet werden.');
+                }
+            }
             $_SESSION['invest_amount'] = $form['investment_amount'];
             $_SESSION['invest_token'] = bin2hex(random_bytes(32));
             header('Location: invest.php?company_id=' . rawurlencode((string) $companyId) . '#invest-formular', true, 303);
@@ -114,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
             <section class="container company-detail-empty">
                 <h1>Unternehmen nicht gefunden</h1>
                 <p>Bitte wähle ein freigegebenes Startup aus, um eine Investitionsanfrage zu stellen.</p>
-                <a class="button button-dark" href="index.php#startups">Zurück zu den Startups</a>
+                <a class="button button-dark" href="startups-entdecken.php">Zurück zu den Startups</a>
             </section>
         <?php else: ?>
             <section class="contact-hero" aria-labelledby="invest-title">
@@ -126,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
                     <h1 id="invest-title">In <em><?= escape((string) $company['name']) ?></em> investieren.</h1>
                     <p class="contact-lead">
                         Gib deine Kontaktdaten und deinen gewünschten Anlagebetrag an.
-                        Wir leiten deine unverbindliche Interessensbekundung strukturiert weiter.
+                        Nach dem Absenden findest du die Zahlungsübersicht in deinem Dashboard.
                     </p>
                 </div>
             </section>
@@ -147,6 +174,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
                             </p>
                         <?php endif; ?>
 
+                        <?php if ($submittedId > 0): ?>
+                            <p><a class="button button-dark" href="investment-pdf.php?id=<?= $submittedId ?>">Zahlungsübersicht herunterladen (PDF)</a></p>
+                            <p><?= $mailSent ? 'Die Bestätigung wurde zum E-Mail-Versand übergeben.' : 'Die E-Mail konnte nicht versendet werden. Die PDF bleibt im Dashboard verfügbar.' ?></p>
+                        <?php endif; ?>
+
+                        <?php if (!$canApply): ?>
+                            <p><a href="login.php">Als Investor anmelden</a>, um eine Anfrage zu stellen.</p>
+                        <?php elseif (!$submitted): ?>
+                            <?php if (!$hasPaymentDetails): ?>
+                                <p id="payment-details-note" class="contact-feedback contact-error">
+                                    Dieses Startup muss zuerst seine IBAN und den Kontoinhaber hinterlegen. Danach kannst du deine Anfrage absenden.
+                                </p>
+                            <?php endif; ?>
                         <form class="contact-form" method="post" action="<?= escape('invest.php?company_id=' . rawurlencode((string) $company['id']) . '#invest-formular') ?>">
                             <input type="hidden" name="token" value="<?= escape($_SESSION['invest_token']) ?>">
                             <input type="hidden" name="company_id" value="<?= escape((string) $company['id']) ?>">
@@ -184,11 +224,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
                             <?php endforeach; ?>
 
                             <div class="contact-wide">
-                                <button class="button button-dark" type="submit">
+                                <button class="button button-dark" type="submit"
+                                    <?= !$hasPaymentDetails ? 'disabled aria-describedby="payment-details-note"' : '' ?>>
                                     Interesse absenden <span aria-hidden="true">↗</span>
                                 </button>
                             </div>
                         </form>
+                        <?php endif; ?>
                     </div>
 
                     <aside class="company-detail-sidebar">

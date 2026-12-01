@@ -15,7 +15,7 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
         <nav class="main-nav" aria-label="Hauptnavigation">
             <?php if ($isLoggedIn && $userRole === 'investor'): ?>
                 <a href="dashboard-investoren.php">Dashboard</a>
-                <a href="index.php#startups">Startups entdecken</a>
+                <a href="startups-entdecken.php">Startups entdecken</a>
             <?php elseif ($isLoggedIn && $userRole === 'founder'): ?>
                 <a href="dashboard-founder.php">Gründer-Dashboard</a>
             <?php else: ?>

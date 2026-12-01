@@ -43,12 +43,18 @@ $status = $_GET['status'] ?? '';
 $status = is_string($status) ? $status : '';
 
 $statusLabels = ['approved' => 'Bestätigt', 'pending' => 'Ausstehend', 'rejected' => 'Abgelehnt'];
+$paymentRequests = [];
 $projects = $favorites = $recommendations = $categories = [];
 $summary = ['approved_total' => '0', 'pending_total' => '0', 'approved_count' => 0];
 $loadError = false;
 
 try {
     $pdo = require __DIR__ . '/../config/db.php';
+
+    $payments = $pdo->prepare('SELECT id, payment_company, status, payment_received_at
+        FROM investments WHERE investor_user_id = ? AND payment_iban IS NOT NULL ORDER BY id DESC');
+    $payments->execute([(int) $_SESSION['user_id']]);
+    $paymentRequests = $payments->fetchAll(PDO::FETCH_ASSOC);
 
     $summary = dashboardQuery($pdo, <<<'SQL'
         SELECT
@@ -180,6 +186,23 @@ try {
                     <div class="idash-stat"><dt>Ausstehende Anträge</dt><dd><?= dashboardEuro($summary['pending_total']) ?></dd></div>
                 </dl>
 
+                <?php if ($paymentRequests): ?>
+                    <section class="idash-section" aria-labelledby="payments-title">
+                        <h2 id="payments-title">Zahlungsübersichten</h2>
+                        <ul>
+                            <?php foreach ($paymentRequests as $request): ?>
+                                <li>
+                                    <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?> ·
+                                    <?= $e($request['status'] === 'pending'
+                                        ? ($request['payment_received_at'] ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
+                                        : $statusLabels[$request['status']]) ?>
+                                    <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">PDF herunterladen</a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
+                <?php endif; ?>
+
                 <section class="idash-section" id="portfolio" aria-labelledby="portfolio-title">
                     <h2 id="portfolio-title">Meine Investitionen</h2>
                     <p>Die Beträge sind pro Startup zusammengefasst. Die Kennzahlen oben zeigen dein gesamtes Portfolio.</p>
@@ -253,7 +276,7 @@ try {
                         <?php if ($group['items'] === []): ?>
                             <div class="idash-panel">
                                 <p><?= $e($group['empty']) ?></p>
-                                <a href="index.php#startups">Startups ansehen</a>
+                                <a href="startups-entdecken.php">Startups ansehen</a>
                             </div>
                         <?php else: ?>
                         <div class="idash-cards">
