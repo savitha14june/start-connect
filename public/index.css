@@ -1649,3 +1649,579 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     background: #fef2f2;
     color: #b91c1c;
 }
+
+.admin-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 54rem) {
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 38rem) {
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+}
+
+
+
+/* =================================
+   ADMIN DASHBOARD - NAVBAR
+================================= */
+
+.admin-page {
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+/* Navbar */
+
+.admin-navbar {
+    min-height: 76px;
+    padding: 14px 5%;
+    background: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.admin-logo {
+    display: flex;
+    align-items: center;
+    color: var(--surface);
+    text-decoration: none;
+    font-size: 1.3rem;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.admin-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+}
+
+.admin-nav-link {
+    color: #e3eee6;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 650;
+    transition: color .2s;
+}
+
+.admin-nav-link:hover,
+.admin-nav-link.active {
+    color: var(--lime);
+}
+
+.admin-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .65rem 1.1rem;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--forest);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.admin-logout:hover {
+    background: #ecffae;
+}
+
+/* Main content */
+
+.admin-main {
+    width: min(100% - 3rem, 75rem);
+    margin-inline: auto;
+    padding-block: 2.5rem 4rem;
+}
+
+.admin-welcome {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 1rem;
+    background:
+        radial-gradient(ellipse at 95% 5%, #325646, transparent 65%),
+        var(--forest);
+    color: var(--surface);
+    margin-bottom: 2rem;
+}
+
+.admin-welcome h1 {
+    max-width: none;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.admin-welcome p {
+    margin-top: .6rem;
+    color: #dcebe1;
+}
+
+/* Statistics */
+
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.admin-stat-card {
+    padding: 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.admin-stat-icon {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: .7rem;
+    background: #e9f0e6;
+    color: var(--forest);
+    font-size: 1.2rem;
+}
+
+.admin-stat-card p {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.admin-stat-card h2 {
+    margin-top: .25rem;
+    font-family: inherit;
+    font-size: 2rem;
+    font-weight: 850;
+    letter-spacing: normal;
+    line-height: 1.2;
+}
+
+.admin-stat-card span {
+    display: block;
+    margin-top: .3rem;
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+/* Management sections */
+
+.admin-management-section {
+    margin-top: 2.8rem;
+    scroll-margin-top: 1.5rem;
+}
+
+.admin-section-heading {
+    margin-bottom: 1rem;
+}
+
+.admin-section-heading h2 {
+    font-size: 1.5rem;
+}
+
+.admin-section-heading p {
+    margin-top: .4rem;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.admin-placeholder {
+    padding: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+/* Responsive Navbar */
+
+@media (max-width: 1000px) {
+    .admin-navbar {
+        flex-wrap: wrap;
+    }
+
+    .admin-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        padding-top: .5rem;
+    }
+
+    .admin-logout {
+        margin-left: auto;
+    }
+
+    .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-navbar {
+        padding: 1rem 5%;
+        gap: 1rem;
+    }
+
+    .admin-nav {
+        gap: 14px;
+    }
+
+    .admin-nav-link {
+        font-size: .78rem;
+    }
+
+    .admin-main {
+        width: min(100% - 2rem, 75rem);
+        padding-top: 1.5rem;
+    }
+
+    .admin-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-welcome h1 {
+        font-size: 1.8rem;
+    }
+}
+/* =================================
+   ADMIN COMPANY TABLE
+================================= */
+
+.admin-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+}
+
+.admin-filter-form label {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.admin-filter-form select {
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.admin-filter-button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    background: var(--forest);
+    color: white;
+    cursor: pointer;
+}
+
+.admin-filter-button:hover {
+    background: var(--forest-deep);
+}
+
+.admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-table th {
+    background: #f0f2eb;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-table td {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8faf5;
+}
+
+.admin-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-status.approved {
+    background: #e5f5d6;
+    color: #315d25;
+}
+
+.admin-status.pending {
+    background: #fff0cf;
+    color: #8a5b12;
+}
+
+
+
+
+/* =================================
+   ADMIN - COMPANY MANAGEMENT
+================================= */
+
+#companies {
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+/* Section heading */
+#companies .admin-section-heading {
+    margin-bottom: 24px;
+}
+
+#companies .admin-section-heading h2 {
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+#companies .admin-section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Filter */
+#companies .admin-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 22px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+#companies .admin-filter-form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+#companies .admin-filter-form select {
+    min-width: 190px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+}
+
+#companies .admin-filter-form select:focus {
+    border-color: var(--forest);
+}
+
+#companies .admin-filter-button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 10px;
+    background: var(--forest);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+#companies .admin-filter-button:hover {
+    background: var(--forest-deep);
+    transform: translateY(-1px);
+}
+
+/* Table container */
+#companies .admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+/* Table */
+#companies .admin-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+#companies .admin-table thead {
+    background: #f0f3eb;
+}
+
+#companies .admin-table th {
+    padding: 17px 20px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+}
+
+#companies .admin-table td {
+    padding: 18px 20px;
+    color: var(--ink);
+    font-size: 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf0e9;
+}
+
+#companies .admin-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+#companies .admin-table tbody tr:hover {
+    background: #f8faf5;
+}
+
+#companies .admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Company name */
+#companies .admin-table td:first-child {
+    font-weight: 600;
+    color: var(--forest);
+}
+
+/* Status badges */
+#companies .admin-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#companies .admin-status.approved {
+    background: #e8f4dc;
+    color: #42682e;
+}
+
+#companies .admin-status.pending {
+    background: #fff3d8;
+    color: #93681d;
+}
+
+/* Empty state */
+#companies .admin-table td[colspan="5"] {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    #companies {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    #companies .admin-section-heading h2 {
+        font-size: 21px;
+    }
+
+    #companies .admin-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #companies .admin-filter-form select,
+    #companies .admin-filter-button {
+        width: 100%;
+    }
+
+    #companies .admin-table th,
+    #companies .admin-table td {
+        padding: 14px;
+    }
+}
+
+/* Admin company status form */
+.admin-status-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-status-select {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+.admin-status-save {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--forest);
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    transition: 0.2s ease;
+}
+
+.admin-status-save:hover {
+    background: var(--forest-deep);
+}
