@@ -79,10 +79,21 @@ public function findApprovedCompanies(
                     c.name,
                     c.tagline,
                     c.description,
+                    c.cover_path,
+                    c.logo_path,
+                    c.short_pitch,
+                    EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = :cover_kind) AS has_cover,
+                    EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = :logo_kind) AS has_logo,
                     c.category,
                     c.address,
                     c.funding_goal,
-                    c.raised_amount,
+                    GREATEST(
+                        COALESCE(c.raised_amount, 0),
+                        COALESCE((SELECT SUM(i.investment_amount)
+                                  FROM investments i
+                                  WHERE i.company_id = c.id
+                                    AND i.status = :approved_investment), 0)
+                    ) AS raised_amount,
                     c.profit_return_pct,
                     u.name AS founder_name,
                     u.profile_bio AS founder_bio
@@ -90,7 +101,12 @@ public function findApprovedCompanies(
                 LEFT JOIN users u ON u.id = c.owner_user_id
                 WHERE c.status = :status';
 
-        $params = ['status' => 'approved'];
+        $params = [
+            'status' => 'approved',
+            'approved_investment' => 'approved',
+            'cover_kind' => 'cover',
+            'logo_kind' => 'logo',
+        ];
 
         // Filter by category
         if ($category !== null && $category !== '') {

@@ -26,13 +26,13 @@ $fields = [
     'company_name'       => ['Unternehmensname', 'text', 'organization', 150, true],
     'category'           => ['Branche', 'text', 'off', 100, true],
     'tagline'            => ['Kernaussage (Tagline)', 'text', 'off', 255, true],
-    'tax_number'         => ['Steuernummer', 'text', 'off', 100, false],
-    'company_valuation'  => ['Unternehmensbewertung (€)', 'text', 'off', 20, false],
-    'funding_goal'       => ['Finanzierungsziel (€)', 'text', 'off', 20, false],
+    'tax_number'         => ['Steuernummer', 'text', 'off', 100, true],
+    'company_valuation'  => ['Unternehmensbewertung (€)', 'text', 'off', 20, true],
+    'funding_goal'       => ['Finanzierungsziel (€)', 'text', 'off', 20, true],
     'minimum_investment' => ['Mindestinvestment (€)', 'text', 'off', 20, false],
-    'profit_return_pct'  => ['Erwartete Rendite (%)', 'text', 'off', 10, false],
-    'iban'               => ['IBAN', 'text', 'off', 50, false],
-    'account_holder'     => ['Kontoinhaber', 'text', 'off', 150, false],
+    'profit_return_pct'  => ['Erwartete Rendite (%)', 'text', 'off', 10, true],
+    'iban'               => ['IBAN', 'text', 'off', 50, true],
+    'account_holder'     => ['Kontoinhaber', 'text', 'off', 150, true],
     'profile_bio'        => ['Kurzprofil Gründerteam', 'textarea', 'off', 1500, false],
     'description'        => ['Geschäftsidee & Beschreibung', 'textarea', 'off', 3000, true],
 ];
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $formError = 'Datenbankverbindung nicht verfügbar. Bitte versuche es später erneut.';
         } else {
             $service = new CompanySignupService(new CompanySignupRepo($pdo, $logger));
-            $result = $service->register($_POST);
+            $result = $service->register($_POST, $_FILES);
 
             if ($result['ok']) {
                 $_SESSION['company_signup_success'] = true;
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 <?php endif; ?>
 
-                <form class="contact-form" method="post" action="signup-company.php#registrierung">
+                <form class="contact-form" method="post" enctype="multipart/form-data" action="signup-company.php#registrierung">
                     <input type="hidden" name="token" value="<?= h($_SESSION['signup_company_token']) ?>">
 
                     <?php foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]): ?>
@@ -158,6 +158,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <?php endif; ?>
 
                             <?php if ($invalid): ?>
+                                <p id="<?= h($name) ?>-error" class="contact-error"><?= h($errors[$name]) ?></p>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <?php foreach (['cover' => 'Titelfoto', 'logo' => 'Startup-Logo'] as $name => $label): ?>
+                        <div class="contact-field">
+                            <label for="<?= h($name) ?>"><?= h($label) ?> <span aria-hidden="true">*</span></label>
+                            <input id="<?= h($name) ?>" name="<?= h($name) ?>" type="file" required
+                                   accept="image/jpeg,image/png" aria-describedby="<?= h($name) ?>-hilfe<?= isset($errors[$name]) ? ' ' . h($name) . '-error' : '' ?>"
+                                   <?= isset($errors[$name]) ? 'aria-invalid="true"' : '' ?>>
+                            <small id="<?= h($name) ?>-hilfe">JPG oder PNG, bis zu 2 MB und 2.500 Pixel je Seite.</small>
+                            <?php if (isset($errors[$name])): ?>
                                 <p id="<?= h($name) ?>-error" class="contact-error"><?= h($errors[$name]) ?></p>
                             <?php endif; ?>
                         </div>

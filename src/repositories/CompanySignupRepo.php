@@ -46,9 +46,10 @@ final class CompanySignupRepo
      *   account_holder: ?string,
      *   status: string
      * } $companyData
+     * @param array<string, array{mime: string, data: string}> $images
      * @return array{user_id: int, company_id: int}
      */
-    public function createFounderAndCompany(array $userData, array $companyData): array
+    public function createFounderAndCompany(array $userData, array $companyData, array $images = []): array
     {
         $this->pdo->beginTransaction();
 
@@ -140,6 +141,20 @@ final class CompanySignupRepo
             ]);
 
             $companyId = (int) $this->pdo->lastInsertId();
+            if ($images !== []) {
+                $imageStmt = $this->pdo->prepare(
+                    'INSERT INTO company_images (company_id, kind, mime_type, image_data)
+                     VALUES (:company_id, :kind, :mime_type, :image_data)'
+                );
+                foreach ($images as $kind => $image) {
+                    $imageStmt->bindValue(':company_id', $companyId, PDO::PARAM_INT);
+                    $imageStmt->bindValue(':kind', $kind);
+                    $imageStmt->bindValue(':mime_type', $image['mime']);
+                    $imageStmt->bindValue(':image_data', $image['data'], PDO::PARAM_LOB);
+                    $imageStmt->execute();
+                }
+            }
+
             $this->pdo->commit();
 
             $this->logger->info('Registered company and founder account', [
