@@ -172,11 +172,10 @@ final class CompanySignupRepo
                 $this->pdo->rollBack();
             }
 
-            $this->logger->error('Failed to register company and founder account', [
-                'email'     => $userData['email'],
-                'company'   => $companyData['name'],
-                'exception' => $e->getMessage(),
-            ]);
+            $details = $e instanceof \PDOException
+                ? 'SQLSTATE ' . $e->getCode() . ', Treibercode ' . ($e->errorInfo[1] ?? 'unbekannt')
+                : get_class($e);
+            error_log('StartConnect Unternehmensregistrierung: ' . $details);
 
             throw $e;
         }

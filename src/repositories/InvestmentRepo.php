@@ -36,7 +36,7 @@ final class InvestmentRepo
                     investor_address,
                     investment_amount,
                     notes,
-                    status
+                    status, payment_company, payment_company_address, payment_iban, payment_account_holder
                 ) VALUES (
                     :company_id,
                     :investor_user_id,
@@ -46,7 +46,7 @@ final class InvestmentRepo
                     :investor_address,
                     :investment_amount,
                     :notes,
-                    :status
+                    :status, :payment_company, :payment_company_address, :payment_iban, :payment_account_holder
                 )';
 
         try {
@@ -61,6 +61,10 @@ final class InvestmentRepo
                 'investment_amount' => $data['investment_amount'],
                 'notes'             => $data['notes'],
                 'status'            => $data['status'],
+                'payment_company'   => $data['payment_company'],
+                'payment_company_address' => $data['payment_company_address'],
+                'payment_iban'      => $data['payment_iban'],
+                'payment_account_holder' => $data['payment_account_holder'],
             ]);
 
             $id = (int) $this->pdo->lastInsertId();

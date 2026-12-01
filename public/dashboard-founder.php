@@ -16,6 +16,7 @@ if (($_SESSION['user_role'] ?? '') !== 'founder') {
 }
 
 header('Cache-Control: private, no-store');
+$_SESSION['payment_token'] ??= bin2hex(random_bytes(32));
 
 function founderEscape(string $value): string
 {
@@ -58,7 +59,7 @@ try {
                 COALESCE(u.email, i.investor_email) AS investor_email,
                 COALESCE(i.investor_phone, u.telephone) AS investor_phone,
                 i.investment_amount,
-                i.status,
+                i.status, i.payment_iban, i.payment_received_at,
                 i.created_at
          FROM investments i
          INNER JOIN companies c ON c.id = i.company_id
@@ -177,7 +178,16 @@ try {
                                                     </a>
                                                 </td>
                                                 <td class="idash-money"><?= founderEuro($inv['investment_amount'] ?? 0) ?></td>
-                                                <td><span class="idash-tag"><?= $e($statusText) ?></span></td>
+                                                <td>
+                                                    <span class="idash-tag"><?= $inv['status'] === 'pending' && $inv['payment_received_at'] ? 'Zahlung erhalten · Admin-Freigabe offen' : $e($statusText) ?></span>
+                                                    <?php if ($inv['status'] === 'pending' && $inv['payment_iban'] && !$inv['payment_received_at']): ?>
+                                                        <form method="post" action="investment-payment-confirm.php">
+                                                            <input type="hidden" name="token" value="<?= $e($_SESSION['payment_token']) ?>">
+                                                            <input type="hidden" name="id" value="<?= (int) $inv['id'] ?>">
+                                                            <button class="button button-dark" type="submit">Zahlungseingang bestätigen</button>
+                                                        </form>
+                                                    <?php endif; ?>
+                                                </td>
                                                 <td><?= $e((string) $inv['created_at']) ?></td>
                                             </tr>
                                         <?php endforeach; ?>

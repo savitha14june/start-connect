@@ -97,6 +97,10 @@ final class InvestmentService
                 'investment_amount' => number_format($amountFloat, 2, '.', ''),
                 'notes'             => $notes !== '' ? $notes : null,
                 'status'            => 'pending',
+                'payment_company'   => (string) $company['name'],
+                'payment_company_address' => $company['address'] ?? null,
+                'payment_iban'      => strtoupper(preg_replace('/\s+/', '', (string) ($company['iban'] ?? ''))),
+                'payment_account_holder' => trim((string) ($company['account_holder'] ?? '')),
             ]);
 
             return [

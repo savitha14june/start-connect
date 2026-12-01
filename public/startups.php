@@ -20,7 +20,7 @@ $registrationAvailable = is_file(__DIR__ . '/register.php');
     <?php require __DIR__ . '/../includes/header.php'; ?>
 
     <main id="inhalt" class="founder-page">
-        <section class="founder-hero" aria-labelledby="startups-titel">
+        <section class="founder-hero hero-photo-banner hero-photo-founder" aria-labelledby="startups-titel">
             <div class="container founder-hero-grid">
                 <div>
                     <p class="eyebrow">Für Gründerteams</p>
@@ -33,18 +33,20 @@ $registrationAvailable = is_file(__DIR__ . '/register.php');
                         Startup-Profil erstellen <span aria-hidden="true">↗</span>
                     </a>
                 </div>
-
-                <article class="founder-preview" aria-labelledby="beispiel-titel">
-                    <p class="founder-label">So sieht ein Beispielprofil aus</p>
-                    <h2 id="beispiel-titel">WärmeWerk</h2>
-                    <p>Software, die Heizungen in Mehrfamilienhäusern an den tatsächlichen Bedarf anpasst.</p>
-                    <dl>
-                        <div><dt>Branche</dt><dd>Climate Tech</dd></div>
-                        <div><dt>Standort</dt><dd>Hannover</dd></div>
-                        <div><dt>Finanzierungsbedarf</dt><dd>480.000 €</dd></div>
-                    </dl>
-                </article>
             </div>
+        </section>
+
+        <section class="container founder-example" aria-labelledby="beispiel-titel">
+            <article class="founder-preview" aria-labelledby="beispiel-titel">
+                <p class="founder-label">So sieht ein Beispielprofil aus</p>
+                <h2 id="beispiel-titel">WärmeWerk</h2>
+                <p>Software, die Heizungen in Mehrfamilienhäusern an den tatsächlichen Bedarf anpasst.</p>
+                <dl>
+                    <div><dt>Branche</dt><dd>Climate Tech</dd></div>
+                    <div><dt>Standort</dt><dd>Hannover</dd></div>
+                    <div><dt>Finanzierungsbedarf</dt><dd>480.000 €</dd></div>
+                </dl>
+            </article>
         </section>
 
         <section class="container founder-section" aria-labelledby="ablauf-titel">

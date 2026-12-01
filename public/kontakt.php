@@ -114,15 +114,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php require __DIR__ . '/../includes/header.php'; ?>
 
     <main id="inhalt">
-        <section class="contact-hero" aria-labelledby="kontakt-titel">
-            <div class="container">
-                <p class="eyebrow">Kontakt &amp; Beratung</p>
-                <h1 id="kontakt-titel">Lass uns über deinen <em>nächsten Schritt</em> sprechen.</h1>
-                <p class="contact-lead">
-                    Ob du ein Startup aufbaust oder nach Projekten suchst:
-                    Unsere Experten nehmen sich Zeit für deine Fragen.
-                    Das Erstgespräch ist kostenlos und unverbindlich.
-                </p>
+        <section class="contact-hero hero-photo-banner hero-photo-contact" aria-labelledby="kontakt-titel">
+            <div class="container contact-photo-grid">
+                <div>
+                    <p class="eyebrow">Kontakt &amp; Beratung</p>
+                    <h1 id="kontakt-titel">Lass uns über deinen <em>nächsten Schritt</em> sprechen.</h1>
+                    <p class="contact-lead">
+                        Ob du ein Startup aufbaust oder nach Projekten suchst:
+                        Unsere Experten nehmen sich Zeit für deine Fragen.
+                        Das Erstgespräch ist kostenlos und unverbindlich.
+                    </p>
+                </div>
             </div>
         </section>
 

@@ -56,12 +56,12 @@ function escape(?string $value): string
             <section class="container company-detail-empty">
                 <h1>Unternehmen nicht gefunden</h1>
                 <p>Das angeforderte Startup-Profil existiert nicht oder wurde noch nicht freigegeben.</p>
-                <a class="button button-dark" href="index.php#startups">Zurück zur Übersicht</a>
+                <a class="button button-dark" href="startups-entdecken.php">Zurück zur Übersicht</a>
             </section>
         <?php else: ?>
             <section class="contact-hero" aria-labelledby="company-title">
                 <div class="container">
-                    <a class="company-back-link" href="index.php#startups">← Zurück zu allen Startups</a>
+                    <a class="company-back-link" href="startups-entdecken.php">← Zurück zu allen Startups</a>
                     <div class="company-detail-header">
                         <span class="startup-logo company-detail-logo" aria-hidden="true"><?= escape($company['initials']) ?></span>
                         <div>
