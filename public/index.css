@@ -2474,3 +2474,28 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
         grid-row: 1;
     }
 }
+
+/* Menü rechts im Header */
+.site-header .account-menu-toggle {
+    gap: .75rem;
+    padding: .5rem .25rem;
+    border: 0;
+    background: transparent;
+    color: #141414;
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.site-header .account-menu-toggle:hover,
+.site-header .account-menu[open] .account-menu-toggle {
+    background: transparent;
+}
+
+.site-header .account-menu-icon {
+    width: 1.75rem;
+    gap: .3rem;
+}
+
+.site-header .account-menu-icon > span {
+    height: 3px;
+}
