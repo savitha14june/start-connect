@@ -49,9 +49,12 @@ try {
     $_SESSION['user_name'] = (string) $user['name'];
     $_SESSION['user_role'] = (string) $user['role'];
 
-    $target = $_SESSION['user_role'] === 'investor'
-        ? '../public/dashboard-investoren.php'
-        : '../public/index.php';
+   $target = match ($_SESSION['user_role']) {
+    'investor' => '../public/dashboard-investoren.php',
+    'admin'    => '../public/admin.php',
+    'founder'  => '../public/dashboard-founder.php',
+    default    => '../public/index.php',
+};
 
     header('Location: ' . $target, true, 303);
     exit;
