@@ -124,3 +124,132 @@
 [2026-11-29 14:25:24] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
 [2026-11-30 08:53:24] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
 [2026-11-30 08:54:53] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:03:41] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:03:58] [INFO] Login erfolgreich {"user_id":15,"email":"test1@test.de"}
+[2026-11-30 09:03:59] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:04:27] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:08:01] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:08:11] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:08:16] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":3}
+[2026-11-30 09:24:15] [INFO] Login erfolgreich {"user_id":14,"email":"test@test.de"}
+[2026-11-30 09:24:36] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:24:46] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:24:56] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:24:59] [INFO] Loaded approved companies {"category":"Logistik","min_funding":200000,"max_funding":400000,"count":5}
+[2026-11-30 09:25:32] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:25:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:25:52] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:26:02] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:26:12] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:26:22] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:26:32] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:26:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:26:52] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:27:02] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:27:12] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:27:22] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:27:32] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:27:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:27:52] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:28:02] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:28:06] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:28:16] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:28:26] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:28:36] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:28:46] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:31:12] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:33:38] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:33:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:33:43] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:33:44] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:33:48] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:33:58] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:34:08] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:34:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:34:47] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:34:57] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:35:31] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:36:04] [INFO] Login erfolgreich {"user_id":15,"email":"test1@test.de"}
+[2026-11-30 09:36:04] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:36:43] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:36:46] [INFO] Loaded company details {"company_id":14,"found":true}
+[2026-11-30 09:36:51] [INFO] Loaded company details {"company_id":14,"found":true}
+[2026-11-30 09:36:57] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:37:00] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:38:17] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:38:27] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:38:37] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:38:44] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:38:54] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:39:44] [INFO] Login erfolgreich {"user_id":15,"email":"test1@test.de"}
+[2026-11-30 09:39:45] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:40:30] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:41:34] [INFO] Login erfolgreich {"user_id":14,"email":"test@test.de"}
+[2026-11-30 09:44:19] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:45:23] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:45:46] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 09:46:01] [INFO] Login erfolgreich {"user_id":14,"email":"test@test.de"}
+[2026-11-30 09:46:56] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:04:08] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:04:19] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:04:29] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:04:39] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:04:49] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:04:59] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:05:09] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:05:19] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:05:29] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:05:39] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:05:49] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:05:59] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:06:09] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:06:19] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:06:29] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:06:39] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:06:49] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:06:53] [INFO] Loaded company details {"company_id":16,"found":true}
+[2026-11-30 10:06:57] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:07:07] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:07:17] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:07:27] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:07:37] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:07:47] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:07:57] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:23:51] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:23:56] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:24:06] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:24:26] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:24:34] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 10:25:43] [WARNING] Login fehlgeschlagen {"email":"admin@test.de"}
+[2026-11-30 11:00:35] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 11:00:51] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 11:00:51] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 11:06:42] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 11:11:23] [INFO] Login erfolgreich {"user_id":149,"email":"savita@test.de"}
+[2026-11-30 11:18:17] [INFO] Login erfolgreich {"user_id":149,"email":"savita@test.de"}
+[2026-11-30 11:25:25] [INFO] Login erfolgreich {"user_id":149,"email":"savita@test.de"}
+[2026-11-30 11:26:54] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 11:30:33] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 11:49:04] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 11:50:51] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 11:58:18] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 21:38:20] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 21:38:44] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 21:38:44] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-11-30 21:39:01] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-11-30 22:04:12] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-01 09:23:21] [INFO] Login erfolgreich {"user_id":149,"email":"savita@test.de"}
+[2026-12-01 09:23:39] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-01 09:29:45] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 09:29:56] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 09:31:12] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 09:31:22] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 09:31:32] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 09:31:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 09:31:52] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 10:43:48] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 10:43:59] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 10:44:19] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":53}
+[2026-12-01 10:44:56] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-01 10:46:31] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-01 10:46:34] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
