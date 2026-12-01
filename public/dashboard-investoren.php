@@ -101,7 +101,9 @@ try {
     $projects = dashboardQuery($pdo, $sql, $params)->fetchAll(PDO::FETCH_ASSOC);
 
     $favorites = dashboardQuery($pdo, <<<'SQL'
-        SELECT c.id, c.name, c.tagline, c.category
+        SELECT c.id, c.name, c.tagline, c.category, c.cover_path, c.logo_path,
+            EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = 'cover') AS has_cover,
+            EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = 'logo') AS has_logo
         FROM favorite_companies f
         JOIN companies c ON c.id = f.company_id
         WHERE f.user_id = :favorite_user AND c.status = 'approved'
@@ -114,7 +116,9 @@ try {
         SQL, ['favorite_user' => $investorId, 'investment_user' => $investorId])->fetchAll(PDO::FETCH_ASSOC);
 
     $recommendations = dashboardQuery($pdo, <<<'SQL'
-        SELECT c.id, c.name, c.tagline, c.category,
+        SELECT c.id, c.name, c.tagline, c.category, c.cover_path, c.logo_path,
+            EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = 'cover') AS has_cover,
+            EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = 'logo') AS has_logo,
             EXISTS (
                 SELECT 1 FROM favorite_companies f
                 JOIN companies preferred ON preferred.id = f.company_id
@@ -254,7 +258,31 @@ try {
                         <?php else: ?>
                         <div class="idash-cards">
                         <?php foreach ($group['items'] as $company): ?>
+                            <?php
+                            $bilder = [];
+                            foreach (['cover', 'logo'] as $art) {
+                                $pfad = (string) ($company[$art . '_path'] ?? '');
+                                if (!empty($company['has_' . $art])) {
+                                    $bilder[$art] = 'startup-image.php?id=' . (int) $company['id'] . '&kind=' . $art;
+                                } else {
+                                    $bilder[$art] = preg_match('~^images/startups/[a-zA-Z0-9_-]+[.](webp|png|jpe?g)$~iD', $pfad)
+                                        && is_file(__DIR__ . '/' . $pfad) ? $pfad : '';
+                                }
+                            }
+                            ?>
                             <article class="idash-card">
+                                <div class="startup-card-media">
+                                    <?php if ($bilder['cover'] !== ''): ?>
+                                        <img class="startup-card-cover" src="<?= $e($bilder['cover']) ?>" alt="" loading="lazy" decoding="async">
+                                    <?php endif; ?>
+                                    <div class="startup-card-logo" aria-hidden="true">
+                                        <?php if ($bilder['logo'] !== ''): ?>
+                                            <img src="<?= $e($bilder['logo']) ?>" alt="" loading="lazy" decoding="async">
+                                        <?php else: ?>
+                                            <?= $e(mb_strtoupper(mb_substr($company['name'], 0, 2, 'UTF-8'), 'UTF-8')) ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                                 <div class="idash-card-top">
                                     <span class="idash-tag"><?= $e($company['category']) ?></span>
                                     <?php if ($group['section'] === 'entdecken'): ?>
