@@ -5,7 +5,7 @@ $userName = trim((string) ($_SESSION['user_name'] ?? ''));
 $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
 ?>
 
-<header class="site-header">
+<header class="site-header<?= $isLoggedIn ? ' site-header-signed-in' : '' ?>">
     <div class="container header-inner">
         <a class="brand" href="./index.php" aria-label="StartConnect – Startseite">
                 <span class="brand-icon" aria-hidden="true">↗</span>
@@ -14,7 +14,8 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
 
         <nav class="main-nav" aria-label="Hauptnavigation">
             <?php if ($isLoggedIn && $userRole === 'investor'): ?>
-                <a href="dashboard-investoren.php">Investor-Dashboard</a>
+                <a href="dashboard-investoren.php">Dashboard</a>
+                <a href="index.php#startups">Startups entdecken</a>
             <?php elseif ($isLoggedIn && $userRole === 'founder'): ?>
                 <a href="dashboard-founder.php">Gründer-Dashboard</a>
             <?php else: ?>
@@ -25,25 +26,7 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
             <a href="ueberuns.php">Über uns</a>
             <a href="kontakt.php">Kontakt</a>
 
-            <?php if ($isLoggedIn): ?>
-                <div class="user-session-bar">
-                    <span class="header-user user-greeting">
-                        Willkommen, <?= htmlspecialchars($userName !== '' ? $userName : 'Nutzer', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>!
-                    </span>
-
-                    <a
-                        href="edit-profile.php"
-                        class="button button-outline user-edit-btn"
-                        aria-label="Persönliche Daten bearbeiten"
-                    >
-                        Bearbeiten
-                    </a>
-                </div>
-
-                <a class="button button-dark" href="../actions/logout.php">
-                    Abmelden
-                </a>
-            <?php else: ?>
+            <?php if (!$isLoggedIn): ?>
                 <a class="button button-dark" href="login.php">
                     Anmelden
                 </a>
@@ -56,8 +39,48 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
                 </button>
             <?php endif; ?>
         </nav>
+
+        <?php if ($isLoggedIn): ?>
+            <details class="account-menu">
+                <summary class="account-menu-toggle">
+                    <span class="account-menu-icon" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                    <span>Menü</span>
+                </summary>
+                <div class="account-menu-panel">
+                    <?php if ($userName !== ''): ?>
+                        <p class="account-menu-name"><?= htmlspecialchars($userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                    <a href="edit-profile.php">Profil bearbeiten</a>
+                    <a class="account-menu-logout" href="../actions/logout.php">Abmelden</a>
+                </div>
+            </details>
+        <?php endif; ?>
     </div>
 </header>
+
+<?php if ($isLoggedIn): ?>
+    <script>
+        (() => {
+            const menu = document.querySelector('.account-menu');
+            if (!menu) return;
+
+            document.addEventListener('click', event => {
+                if (menu.open && !menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
+
+            menu.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && menu.open) {
+                    menu.open = false;
+                    menu.querySelector('summary').focus();
+                }
+            });
+        })();
+    </script>
+<?php endif; ?>
 
 <?php if (!$isLoggedIn): ?>
     <dialog id="signup-choice-dialog" aria-labelledby="signup-choice-title">
