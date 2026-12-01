@@ -1693,3 +1693,74 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     background: #fef2f2;
     color: #b91c1c;
 }
+
+/* Allgemeine Geschäftsbedingungen */
+.agb-page {
+    max-width: 68rem;
+    padding-block: clamp(2rem, 6vw, 4.5rem);
+    overflow-wrap: anywhere;
+}
+.agb-hero {
+    padding: clamp(1.4rem, 5vw, 3.5rem);
+    border-radius: var(--radius);
+    background: var(--forest);
+    color: var(--surface);
+}
+.agb-hero h1 {
+    max-width: 22ch;
+    font-size: clamp(2.15rem, 6vw, 4.5rem);
+}
+.agb-hero p { margin-top: .75rem; }
+.agb-hero .agb-notice { color: var(--lime); }
+.agb-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-block: 1.25rem;
+}
+.agb-nav a {
+    padding: .5rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--forest);
+    font-weight: 650;
+    text-underline-offset: .2em;
+}
+.agb-nav a:hover { background: var(--lime); }
+.agb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.agb-card {
+    display: grid;
+    align-content: start;
+    gap: .85rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1rem;
+}
+.agb-card h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.agb-card h3 { font-size: 1.05rem; }
+.agb-card p, .agb-card li { line-height: 1.65; }
+.agb-card .agb-rate { color: var(--forest); font-size: 1.25rem; font-weight: 750; }
+.agb-card ol { margin: 0; padding-inline-start: 1.35rem; }
+.agb-card li + li { margin-top: .35rem; }
+.agb-wide { grid-column: 1 / -1; }
+.agb-breakdown { padding: .45rem .8rem; border-radius: .65rem; background: var(--canvas); }
+.agb-breakdown > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .2rem .75rem;
+    padding-block: .5rem;
+}
+.agb-breakdown dd { font-weight: 750; white-space: nowrap; }
+.agb-breakdown .agb-total { border-top: 1px solid var(--line); font-weight: 750; }
+@media (max-width: 44rem) {
+    .agb-grid { grid-template-columns: 1fr; }
+}

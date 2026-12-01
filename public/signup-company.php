@@ -26,13 +26,13 @@ $fields = [
     'company_name'       => ['Unternehmensname', 'text', 'organization', 150, true],
     'category'           => ['Branche', 'text', 'off', 100, true],
     'tagline'            => ['Kernaussage (Tagline)', 'text', 'off', 255, true],
-    'tax_number'         => ['Steuernummer', 'text', 'off', 100, false],
-    'company_valuation'  => ['Unternehmensbewertung (€)', 'text', 'off', 20, false],
-    'funding_goal'       => ['Finanzierungsziel (€)', 'text', 'off', 20, false],
+    'tax_number'         => ['Steuernummer', 'text', 'off', 100, true],
+    'company_valuation'  => ['Unternehmensbewertung (€)', 'text', 'off', 20, true],
+    'funding_goal'       => ['Finanzierungsziel (€)', 'text', 'off', 20, true],
     'minimum_investment' => ['Mindestinvestment (€)', 'text', 'off', 20, false],
-    'profit_return_pct'  => ['Erwartete Rendite (%)', 'text', 'off', 10, false],
-    'iban'               => ['IBAN', 'text', 'off', 50, false],
-    'account_holder'     => ['Kontoinhaber', 'text', 'off', 150, false],
+    'profit_return_pct'  => ['Erwartete Rendite (%)', 'text', 'off', 10, true],
+    'iban'               => ['IBAN', 'text', 'off', 50, true],
+    'account_holder'     => ['Kontoinhaber', 'text', 'off', 150, true],
     'profile_bio'        => ['Kurzprofil Gründerteam', 'textarea', 'off', 1500, false],
     'description'        => ['Geschäftsidee & Beschreibung', 'textarea', 'off', 3000, true],
 ];
@@ -165,8 +165,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <?php foreach (['cover' => 'Titelfoto', 'logo' => 'Startup-Logo'] as $name => $label): ?>
                         <div class="contact-field">
-                            <label for="<?= h($name) ?>"><?= h($label) ?> <small>(optional)</small></label>
-                            <input id="<?= h($name) ?>" name="<?= h($name) ?>" type="file"
+                            <label for="<?= h($name) ?>"><?= h($label) ?> <span aria-hidden="true">*</span></label>
+                            <input id="<?= h($name) ?>" name="<?= h($name) ?>" type="file" required
                                    accept="image/jpeg,image/png" aria-describedby="<?= h($name) ?>-hilfe<?= isset($errors[$name]) ? ' ' . h($name) . '-error' : '' ?>"
                                    <?= isset($errors[$name]) ? 'aria-invalid="true"' : '' ?>>
                             <small id="<?= h($name) ?>-hilfe">JPG oder PNG, bis zu 2 MB und 2.500 Pixel je Seite.</small>

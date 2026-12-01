@@ -79,6 +79,20 @@ final class CompanySignupService
             $errors['category'] = 'Maximal 100 Zeichen erlaubt.';
         }
 
+        $requiredCompanyFields = [
+            'tax_number' => [$taxNumber, 'Bitte gib die Steuernummer ein.'],
+            'company_valuation' => [$valuationRaw, 'Bitte gib die Unternehmensbewertung ein.'],
+            'funding_goal' => [$fundingGoalRaw, 'Bitte gib das Finanzierungsziel ein.'],
+            'profit_return_pct' => [$returnPctRaw, 'Bitte gib die erwartete Rendite ein.'],
+            'iban' => [$iban, 'Bitte gib die IBAN ein.'],
+            'account_holder' => [$accountHolder, 'Bitte gib den Kontoinhaber ein.'],
+        ];
+        foreach ($requiredCompanyFields as $field => [$value, $message]) {
+            if ($value === '') {
+                $errors[$field] = $message;
+            }
+        }
+
         $valuation = $this->parseDecimal($valuationRaw, 'company_valuation', $errors);
         $fundingGoal = $this->parseDecimal($fundingGoalRaw, 'funding_goal', $errors);
         $minInvestment = $this->parseDecimal($minInvestRaw, 'minimum_investment', $errors);
@@ -88,6 +102,9 @@ final class CompanySignupService
         foreach (['cover', 'logo'] as $kind) {
             $file = $files[$kind] ?? null;
             if ($file === null || ($file['error'] ?? null) === UPLOAD_ERR_NO_FILE) {
+                $errors[$kind] = $kind === 'cover'
+                    ? 'Bitte lade ein Titelfoto hoch.'
+                    : 'Bitte lade ein Startup-Logo hoch.';
                 continue;
             }
 
