@@ -823,7 +823,7 @@ header('Cache-Control: private, no-store');
                                 <th>Investor</th>
                                 <th>E-Mail</th>
                                 <th>Betrag</th>
-                                <th>Registriert am</th>
+                                <th>Eingegangen am</th>
                                 <th>Status</th>
                                 <th>Aktion</th>
                             </tr>
@@ -876,7 +876,7 @@ header('Cache-Control: private, no-store');
                                     <td>
                                         <?= !empty($investment['created_at'])
                                             ? date(
-                                                'd.m.Y',
+                                                'd.m.Y · H:i',
                                                 strtotime($investment['created_at'])
                                             )
                                             : '–'
@@ -885,7 +885,12 @@ header('Cache-Control: private, no-store');
 
                                     <td>
                                         <?= htmlspecialchars(
-                                            ucfirst($investment['status']),
+                                            match ($investment['status']) {
+                                                'pending' => 'Ausstehend',
+                                                'approved' => 'Freigegeben',
+                                                'rejected' => 'Abgelehnt',
+                                                default => 'Unbekannt',
+                                            },
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -907,22 +912,23 @@ header('Cache-Control: private, no-store');
 
                                             <select
                                                 name="status"
+                                                aria-label="Status für Antrag SC-<?= (int) $investment['id'] ?>"
                                                 class="admin-status-select"
                                             >
 
                                                 <option value="pending"
                                                     <?= $investment['status'] === 'pending' ? 'selected' : '' ?>>
-                                                    Pending
+                                                    Ausstehend
                                                 </option>
 
                                                 <option value="approved"
                                                     <?= $investment['status'] === 'approved' ? 'selected' : '' ?>>
-                                                    Approved
+                                                    Freigegeben
                                                 </option>
 
                                                 <option value="rejected"
                                                     <?= $investment['status'] === 'rejected' ? 'selected' : '' ?>>
-                                                    Rejected
+                                                    Abgelehnt
                                                 </option>
 
                                             </select>

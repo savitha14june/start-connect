@@ -51,8 +51,11 @@ $loadError = false;
 try {
     $pdo = require __DIR__ . '/../config/db.php';
 
-    $payments = $pdo->prepare('SELECT id, payment_company, status, payment_received_at
-        FROM investments WHERE investor_user_id = ? AND payment_iban IS NOT NULL ORDER BY id DESC');
+    $payments = $pdo->prepare('SELECT i.id, COALESCE(i.payment_company, c.name) AS payment_company,
+               i.status, i.payment_received_at, i.payment_iban IS NULL AS legacy
+        FROM investments i JOIN companies c ON c.id = i.company_id
+        WHERE i.investor_user_id = ? AND (i.payment_iban IS NOT NULL OR i.status = \'approved\')
+        ORDER BY i.id DESC');
     $payments->execute([(int) $_SESSION['user_id']]);
     $paymentRequests = $payments->fetchAll(PDO::FETCH_ASSOC);
 
@@ -186,22 +189,45 @@ try {
                     <div class="idash-stat"><dt>Ausstehende Anträge</dt><dd><?= dashboardEuro($summary['pending_total']) ?></dd></div>
                 </dl>
 
-                <?php if ($paymentRequests): ?>
-                    <section class="idash-section" aria-labelledby="payments-title">
+                <?php
+                $paymentOverviews = array_filter($paymentRequests, static fn(array $request): bool => !$request['legacy']);
+                $confirmations = array_filter($paymentRequests, static fn(array $request): bool => $request['status'] === 'approved');
+                ?>
+                <div class="idash-document-grid">
+                    <section class="idash-section idash-panel" aria-labelledby="payments-title">
                         <h2 id="payments-title">Zahlungsübersichten</h2>
-                        <ul>
-                            <?php foreach ($paymentRequests as $request): ?>
-                                <li>
-                                    <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?> ·
-                                    <?= $e($request['status'] === 'pending'
-                                        ? ($request['payment_received_at'] ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
-                                        : $statusLabels[$request['status']]) ?>
-                                    <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">PDF herunterladen</a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
+                        <?php if ($paymentOverviews): ?>
+                            <ul>
+                                <?php foreach ($paymentOverviews as $request): ?>
+                                    <li>
+                                        <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?> ·
+                                        <?= $e($request['status'] === 'pending'
+                                            ? ($request['payment_received_at'] ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
+                                            : $statusLabels[$request['status']]) ?>
+                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">Zahlungsübersicht (PDF)</a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p>Hier erscheinen deine Zahlungsübersichten.</p>
+                        <?php endif; ?>
                     </section>
-                <?php endif; ?>
+                    <section class="idash-section idash-panel" aria-labelledby="confirmations-title">
+                        <h2 id="confirmations-title">Bestätigte Investitionen</h2>
+                        <?php if ($confirmations): ?>
+                            <ul>
+                                <?php foreach ($confirmations as $request): ?>
+                                    <li>
+                                        <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?>
+                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>&amp;document=confirmation">Bestätigung (PDF)</a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p>Nach der Admin-Freigabe findest du hier deine Bestätigung.</p>
+                        <?php endif; ?>
+                    </section>
+                </div>
 
                 <section class="idash-section" id="portfolio" aria-labelledby="portfolio-title">
                     <h2 id="portfolio-title">Meine Investitionen</h2>
