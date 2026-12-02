@@ -130,7 +130,14 @@ try {
                                                 <td><?= $e((string) $company['category']) ?></td>
                                                 <td class="idash-money"><?= founderEuro($company['funding_goal'] ?? 0) ?></td>
                                                 <td class="idash-money"><?= founderEuro($company['raised_amount'] ?? 0) ?></td>
-                                                <td><span class="idash-tag"><?= $e($companyStatusText) ?></span></td>
+                                                <td>
+                                                    <span class="idash-tag"><?= $e($companyStatusText) ?></span>
+                                                    <?php if ($rawCompanyStatus === 'approved'): ?>
+                                                        <br><a class="text-link" href="startup-willkommen-pdf.php?id=<?= (int) $company['id'] ?>">
+                                                            Willkommensschreiben (PDF)
+                                                        </a>
+                                                    <?php endif; ?>
+                                                </td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
