@@ -13,7 +13,10 @@ require_once __DIR__ . '/../src/repositories/InvestmentRepo.php';
 require_once __DIR__ . '/../src/services/InvestmentService.php';
 
 
-// Repositories vorbereiten
+// --------------------------------------------------
+// Repositories und Services vorbereiten
+// --------------------------------------------------
+
 $adminRepo = new AdminRepo($pdo);
 
 $logger = new \App\Logger(__DIR__ . '/../logs/app.log');
@@ -22,7 +25,10 @@ $investmentRepo = new InvestmentRepo($pdo, $logger);
 $investmentService = new InvestmentService($investmentRepo);
 
 
-// Filter für Unternehmen
+// --------------------------------------------------
+// Unternehmen filtern
+// --------------------------------------------------
+
 $companyStatusFilter = $_GET['company_status'] ?? 'all';
 
 if (!in_array(
@@ -38,7 +44,72 @@ $companies = $adminRepo->findAllCompanies(
 );
 
 
+// --------------------------------------------------
+// Benutzer filtern und abrufen
+// --------------------------------------------------
+
+$userSearch = trim($_GET['user_search'] ?? '');
+
+$userRole = $_GET['user_role'] ?? 'all';
+
+if (!in_array(
+    $userRole,
+    ['all', 'investor', 'founder', 'admin'],
+    true
+)) {
+    $userRole = 'all';
+}
+
+$userSql = "
+    SELECT
+        id,
+        name,
+        email,
+        role,
+        address,
+        telephone,
+        profile_bio,
+        created_at
+    FROM users
+    WHERE 1 = 1
+";
+
+$userParams = [];
+
+// Suche nach Name oder E-Mail
+if ($userSearch !== '') {
+
+    $userSql .= "
+        AND (
+            name LIKE :name_search
+            OR email LIKE :email_search
+        )
+    ";
+
+    $userParams['name_search'] = '%' . $userSearch . '%';
+    $userParams['email_search'] = '%' . $userSearch . '%';
+}
+
+// Filter nach Rolle
+if ($userRole !== 'all') {
+
+    $userSql .= " AND role = :role";
+
+    $userParams['role'] = $userRole;
+}
+
+$userSql .= " ORDER BY created_at DESC";
+
+$userStmt = $pdo->prepare($userSql);
+$userStmt->execute($userParams);
+
+$users = $userStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+// --------------------------------------------------
 // Admin-Namen aus der Datenbank laden
+// --------------------------------------------------
+
 $adminName = 'Admin';
 
 if (isset($_SESSION['user_id'])) {
@@ -55,7 +126,10 @@ if (isset($_SESSION['user_id'])) {
 }
 
 
+// --------------------------------------------------
 // Statistiken abrufen
+// --------------------------------------------------
+
 $totalUsers = (int) $pdo->query(
     "SELECT COUNT(*) FROM users"
 )->fetchColumn();
@@ -89,11 +163,21 @@ $openMessages = (int) $pdo->query(
 )->fetchColumn();
 
 
+// --------------------------------------------------
 // Investitionsanfragen abrufen
+// --------------------------------------------------
+
 $investments = $investmentService->getAllInvestments();
 
 $investmentNotice = $_SESSION['admin_investment_notice'] ?? '';
 unset($_SESSION['admin_investment_notice']);
+
+
+// --------------------------------------------------
+// Cache-Einstellungen
+// --------------------------------------------------
+
+header('Cache-Control: private, no-store');
 
 ?>
 
@@ -101,19 +185,25 @@ unset($_SESSION['admin_investment_notice']);
 <html lang="de">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Admin Dashboard | StartConnect</title>
 
     <link rel="stylesheet" href="index.css">
+
 </head>
 
 <body>
 
 <div class="admin-page">
 
+
+    <!-- ====================================== -->
     <!-- Navbar -->
+    <!-- ====================================== -->
+
     <header class="admin-navbar">
 
         <a href="admin.php" class="admin-logo">
@@ -151,17 +241,26 @@ unset($_SESSION['admin_investment_notice']);
     </header>
 
 
+    <!-- ====================================== -->
     <!-- Hauptinhalt -->
+    <!-- ====================================== -->
+
     <main class="admin-main" id="dashboard">
 
+
         <!-- Begrüßung -->
+
         <section class="admin-welcome">
 
             <div>
 
                 <h1>
                     Willkommen,
-                    <?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>!
+                    <?= htmlspecialchars(
+                        $adminName,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>!
                 </h1>
 
                 <p>
@@ -173,14 +272,21 @@ unset($_SESSION['admin_investment_notice']);
         </section>
 
 
+        <!-- ====================================== -->
         <!-- Dashboard Statistiken -->
+        <!-- ====================================== -->
+
         <section class="admin-stats-grid">
+
+
+            <!-- Benutzer -->
 
             <article class="admin-stat-card">
 
                 <div class="admin-stat-icon">♙</div>
 
                 <div>
+
                     <p>Benutzer insgesamt</p>
 
                     <h2><?= $totalUsers ?></h2>
@@ -188,16 +294,20 @@ unset($_SESSION['admin_investment_notice']);
                     <span>
                         <?= $totalInvestors ?> Investoren
                     </span>
+
                 </div>
 
             </article>
 
+
+            <!-- Unternehmen -->
 
             <article class="admin-stat-card">
 
                 <div class="admin-stat-icon">▣</div>
 
                 <div>
+
                     <p>Unternehmen</p>
 
                     <h2><?= $totalCompanies ?></h2>
@@ -205,16 +315,20 @@ unset($_SESSION['admin_investment_notice']);
                     <span>
                         <?= $pendingCompanies ?> ausstehende Freigaben
                     </span>
+
                 </div>
 
             </article>
 
+
+            <!-- Investitionen -->
 
             <article class="admin-stat-card">
 
                 <div class="admin-stat-icon">€</div>
 
                 <div>
+
                     <p>Investitionen</p>
 
                     <h2><?= $totalInvestments ?></h2>
@@ -222,16 +336,20 @@ unset($_SESSION['admin_investment_notice']);
                     <span>
                         <?= $pendingInvestments ?> offene Anfragen
                     </span>
+
                 </div>
 
             </article>
 
+
+            <!-- Nachrichten -->
 
             <article class="admin-stat-card">
 
                 <div class="admin-stat-icon">✉</div>
 
                 <div>
+
                     <p>Nachrichten</p>
 
                     <h2><?= $totalMessages ?></h2>
@@ -239,6 +357,7 @@ unset($_SESSION['admin_investment_notice']);
                     <span>
                         <?= $openMessages ?> offene Nachrichten
                     </span>
+
                 </div>
 
             </article>
@@ -246,23 +365,30 @@ unset($_SESSION['admin_investment_notice']);
         </section>
 
 
-        <!-- Unternehmen -->
+
+        <!-- ====================================== -->
+        <!-- Unternehmen verwalten -->
+        <!-- ====================================== -->
+
         <section class="admin-management-section" id="companies">
 
             <div class="admin-section-heading">
 
                 <div>
+
                     <h2>Unternehmen verwalten</h2>
 
                     <p>
                         Registrierte Unternehmen überprüfen und verwalten.
                     </p>
+
                 </div>
 
             </div>
 
 
             <!-- Filter -->
+
             <form
                 method="GET"
                 action="admin.php"
@@ -311,11 +437,13 @@ unset($_SESSION['admin_investment_notice']);
 
 
             <!-- Unternehmen Tabelle -->
+
             <div class="admin-table-wrapper">
 
                 <table class="admin-table">
 
                     <thead>
+
                         <tr>
                             <th>Unternehmen</th>
                             <th>Kategorie</th>
@@ -323,6 +451,7 @@ unset($_SESSION['admin_investment_notice']);
                             <th>Registriert am</th>
                             <th>Status</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -437,52 +566,242 @@ unset($_SESSION['admin_investment_notice']);
         </section>
 
 
-        <!-- Benutzer -->
+
+        <!-- ====================================== -->
+        <!-- Benutzer verwalten -->
+        <!-- ====================================== -->
+
         <section class="admin-management-section" id="users">
 
             <div class="admin-section-heading">
 
                 <div>
+
                     <h2>Benutzer verwalten</h2>
 
                     <p>
                         Alle registrierten Benutzer und ihre Rollen anzeigen.
                     </p>
+
                 </div>
 
             </div>
 
-            <div class="admin-placeholder">
 
-                <p>
-                    Hier werden alle Benutzer von StartConnect angezeigt.
-                </p>
+            <!-- Benutzer Filter -->
+
+            <form
+                method="GET"
+                action="admin.php"
+                class="admin-filter-form"
+            >
+
+                <label for="user_search">
+                    Name oder E-Mail:
+                </label>
+
+                <input
+                    type="text"
+                    name="user_search"
+                    id="user_search"
+                    placeholder="Benutzer suchen..."
+                    value="<?= htmlspecialchars(
+                        $userSearch,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>"
+                >
+
+                <label for="user_role">
+                    Rolle:
+                </label>
+
+                <select
+                    name="user_role"
+                    id="user_role"
+                >
+
+                    <option value="all"
+                        <?= $userRole === 'all' ? 'selected' : '' ?>>
+                        Alle Benutzer
+                    </option>
+
+                    <option value="investor"
+                        <?= $userRole === 'investor' ? 'selected' : '' ?>>
+                        Investor
+                    </option>
+
+                    <option value="founder"
+                        <?= $userRole === 'founder' ? 'selected' : '' ?>>
+                        Founder
+                    </option>
+
+                    <option value="admin"
+                        <?= $userRole === 'admin' ? 'selected' : '' ?>>
+                        Admin
+                    </option>
+
+                </select>
+
+                <button
+                    type="submit"
+                    class="admin-filter-button"
+                >
+                    Filtern
+                </button>
+
+            </form>
+
+
+            <!-- Benutzer Tabelle -->
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Name</th>
+                            <th>E-Mail</th>
+                            <th>Rolle</th>
+                            <th>Adresse</th>
+                            <th>Telefon</th>
+                            <th>Profilbeschreibung</th>
+                            <th>Registriert am</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <?php if (empty($users)): ?>
+
+                            <tr>
+                                <td colspan="7">
+                                    Keine Benutzer gefunden.
+                                </td>
+                            </tr>
+
+                        <?php else: ?>
+
+                            <?php foreach ($users as $user): ?>
+
+                                <tr>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $user['name'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $user['email'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            ucfirst($user['role'] ?? ''),
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $user['address'] ?? '–',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $user['telephone'] ?? '–',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $user['profile_bio'] ?? '–',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= !empty($user['created_at'])
+                                            ? date(
+                                                'd.m.Y',
+                                                strtotime($user['created_at'])
+                                            )
+                                            : '–'
+                                        ?>
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        <?php endif; ?>
+
+                    </tbody>
+
+                </table>
 
             </div>
 
         </section>
 
 
-        <!-- Investitionen -->
+
+        <!-- ====================================== -->
+        <!-- Investitionen verwalten -->
+        <!-- ====================================== -->
+
         <section class="admin-management-section" id="investments">
 
             <div class="admin-section-heading">
 
                 <div>
+
                     <h2>Investitionen verwalten</h2>
 
                     <p>
                         Eingegangene Investitionsanfragen überprüfen und verwalten.
                     </p>
+
                 </div>
 
             </div>
-            <?php if ($investmentNotice !== ''): ?>
-                <p role="status"> 
-                    <?= htmlspecialchars( $investmentNotice, ENT_QUOTES, 'UTF-8') ?>
-                </p>
-                <?php endif; ?>
 
+
+            <!-- Erfolgsmeldung -->
+
+            <?php if ($investmentNotice !== ''): ?>
+
+                <p role="status">
+
+                    <?= htmlspecialchars(
+                        $investmentNotice,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+
+                </p>
+
+            <?php endif; ?>
+
+
+            <!-- Investitionen Tabelle -->
 
             <?php if (empty($investments)): ?>
 
@@ -497,6 +816,7 @@ unset($_SESSION['admin_investment_notice']);
                     <table class="admin-table">
 
                         <thead>
+
                             <tr>
                                 <th>Antrag</th>
                                 <th>Startup</th>
@@ -507,6 +827,7 @@ unset($_SESSION['admin_investment_notice']);
                                 <th>Status</th>
                                 <th>Aktion</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -521,7 +842,7 @@ unset($_SESSION['admin_investment_notice']);
 
                                     <td>
                                         <?= htmlspecialchars(
-                                            $investment['company_name'],
+                                            $investment['company_name'] ?? '–',
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -529,7 +850,7 @@ unset($_SESSION['admin_investment_notice']);
 
                                     <td>
                                         <?= htmlspecialchars(
-                                            $investment['investor_name'],
+                                            $investment['investor_name'] ?? '',
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -537,7 +858,7 @@ unset($_SESSION['admin_investment_notice']);
 
                                     <td>
                                         <?= htmlspecialchars(
-                                            $investment['investor_email'],
+                                            $investment['investor_email'] ?? '',
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -632,17 +953,23 @@ unset($_SESSION['admin_investment_notice']);
         </section>
 
 
-        <!-- Nachrichten -->
+
+        <!-- ====================================== -->
+        <!-- Nachrichten verwalten -->
+        <!-- ====================================== -->
+
         <section class="admin-management-section" id="messages">
 
             <div class="admin-section-heading">
 
                 <div>
+
                     <h2>Nachrichten verwalten</h2>
 
                     <p>
                         Nachrichten und Kontaktanfragen verwalten.
                     </p>
+
                 </div>
 
             </div>
@@ -657,6 +984,7 @@ unset($_SESSION['admin_investment_notice']);
             </div>
 
         </section>
+
 
     </main>
 

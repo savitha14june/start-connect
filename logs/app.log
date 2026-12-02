@@ -266,3 +266,22 @@
 [2026-12-02 09:52:49] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
 [2026-12-02 09:53:08] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
 [2026-12-02 09:53:35] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 10:17:16] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 10:17:26] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 10:17:36] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 10:18:06] [ERROR] Failed to update investment status {"investment_id":43,"new_status":"pending","exception":"Der Gesamtinvestitionsbetrag konnte nicht korrekt reduziert werden."}
+[2026-12-02 10:23:24] [WARNING] Login fehlgeschlagen {"email":"test@test.de"}
+[2026-12-02 10:23:34] [WARNING] Login fehlgeschlagen {"email":"test@test.de"}
+[2026-12-02 10:24:13] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 10:24:46] [ERROR] Failed to update investment status {"investment_id":43,"new_status":"pending","exception":"Der Gesamtinvestitionsbetrag konnte nicht korrekt reduziert werden."}
+[2026-12-02 10:25:05] [ERROR] Failed to update investment status {"investment_id":43,"new_status":"pending","exception":"Der Gesamtinvestitionsbetrag konnte nicht korrekt reduziert werden."}
+[2026-12-02 10:25:08] [ERROR] Failed to update investment status {"investment_id":43,"new_status":"rejected","exception":"Der Gesamtinvestitionsbetrag konnte nicht korrekt reduziert werden."}
+[2026-12-02 10:25:11] [ERROR] Failed to update investment status {"investment_id":43,"new_status":"pending","exception":"Der Gesamtinvestitionsbetrag konnte nicht korrekt reduziert werden."}
+[2026-12-02 10:25:35] [INFO] Login erfolgreich {"user_id":14,"email":"test@test.de"}
+[2026-12-02 10:27:55] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 10:45:20] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"approved","new_status":"rejected","new_raised_amount":"7608.00"}
+[2026-12-02 10:46:41] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 10:47:15] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"rejected","new_status":"rejected","new_raised_amount":"7608.00"}
+[2026-12-02 10:47:21] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"rejected","new_status":"pending","new_raised_amount":"7608.00"}
+[2026-12-02 10:47:24] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"pending","new_status":"pending","new_raised_amount":"7608.00"}
+[2026-12-02 10:47:28] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"pending","new_status":"rejected","new_raised_amount":"7608.00"}

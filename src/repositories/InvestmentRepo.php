@@ -124,128 +124,69 @@ final class InvestmentRepo
      *
      * @return bool True wenn geändert, false wenn bereits aktuell.
      */
-    public function updateStatusAndRaisedAmount(
-        int $investmentId,
-        string $newStatus
-    ): bool {
+public function updateStatusAndRaisedAmount(
+    int $investmentId,
+    string $newStatus
+): bool {
 
-        $allowedStatuses = ['pending', 'approved', 'rejected'];
+    $allowedStatuses = ['pending', 'approved', 'rejected'];
 
-        if (!in_array($newStatus, $allowedStatuses, true)) {
-            throw new InvalidArgumentException(
-                'Ungültiger Investitionsstatus.'
+    if (!in_array($newStatus, $allowedStatuses, true)) {
+        throw new InvalidArgumentException(
+            'Ungültiger Investitionsstatus.'
+        );
+    }
+
+    try {
+
+        $this->pdo->beginTransaction();
+
+        // 1. Investition abrufen und sperren
+        $stmt = $this->pdo->prepare(
+            'SELECT id, company_id, status
+             FROM investments
+             WHERE id = :id
+             FOR UPDATE'
+        );
+
+        $stmt->execute([
+            'id' => $investmentId
+        ]);
+
+        $investment = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$investment) {
+            throw new RuntimeException(
+                'Investition wurde nicht gefunden.'
             );
         }
 
-        try {
+        $companyId = (int) $investment['company_id'];
+        $oldStatus = $investment['status'];
 
-            $this->pdo->beginTransaction();
 
-            // Investition sperren
-            $stmt = $this->pdo->prepare(
-                'SELECT id, company_id, investment_amount, status
-                 FROM investments
-                 WHERE id = :id
-                 FOR UPDATE'
+        // 2. Unternehmen sperren
+        $stmt = $this->pdo->prepare(
+            'SELECT id
+             FROM companies
+             WHERE id = :id
+             FOR UPDATE'
+        );
+
+        $stmt->execute([
+            'id' => $companyId
+        ]);
+
+        if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
+            throw new RuntimeException(
+                'Unternehmen wurde nicht gefunden.'
             );
-
-            $stmt->execute([
-                'id' => $investmentId
-            ]);
-
-            $investment = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if (!$investment) {
-                throw new RuntimeException(
-                    'Investition wurde nicht gefunden.'
-                );
-            }
+        }
 
 
-            $oldStatus = $investment['status'];
+        // 3. Investitionsstatus aktualisieren
+        if ($oldStatus !== $newStatus) {
 
-            $amount = (float) $investment['investment_amount'];
-
-            $companyId = (int) $investment['company_id'];
-
-
-            // Wenn Status bereits aktuell ist, nichts ändern
-            if ($oldStatus === $newStatus) {
-
-                $this->pdo->commit();
-
-                return false;
-            }
-
-
-            // Unternehmen sperren
-            $stmt = $this->pdo->prepare(
-                'SELECT id, raised_amount
-                 FROM companies
-                 WHERE id = :id
-                 FOR UPDATE'
-            );
-
-            $stmt->execute([
-                'id' => $companyId
-            ]);
-
-            $company = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if (!$company) {
-                throw new RuntimeException(
-                    'Unternehmen wurde nicht gefunden.'
-                );
-            }
-
-
-            // Pending/Rejected -> Approved
-            if (
-                $oldStatus !== 'approved'
-                && $newStatus === 'approved'
-            ) {
-
-                $stmt = $this->pdo->prepare(
-                    'UPDATE companies
-                     SET raised_amount = COALESCE(raised_amount, 0) + :amount
-                     WHERE id = :id'
-                );
-
-                $stmt->execute([
-                    'amount' => $amount,
-                    'id'     => $companyId,
-                ]);
-            }
-
-
-            // Approved -> Pending/Rejected
-            elseif (
-                $oldStatus === 'approved'
-                && $newStatus !== 'approved'
-            ) {
-
-                $stmt = $this->pdo->prepare(
-                    'UPDATE companies
-                     SET raised_amount = COALESCE(raised_amount, 0) - :amount
-                     WHERE id = :id
-                     AND COALESCE(raised_amount, 0) >= :check_amount'
-                );
-
-                $stmt->execute([
-                    'amount'       => $amount,
-                    'id'           => $companyId,
-                    'check_amount' => $amount,
-                ]);
-
-                if ($stmt->rowCount() !== 1) {
-                    throw new RuntimeException(
-                        'Der Gesamtinvestitionsbetrag konnte nicht korrekt reduziert werden.'
-                    );
-                }
-            }
-
-
-            // Investitionsstatus aktualisieren
             $stmt = $this->pdo->prepare(
                 'UPDATE investments
                  SET status = :status
@@ -254,43 +195,73 @@ final class InvestmentRepo
 
             $stmt->execute([
                 'status' => $newStatus,
-                'id'     => $investmentId,
+                'id' => $investmentId
             ]);
-
-
-            // Transaktion abschließen
-            $this->pdo->commit();
-
-
-            $this->logger->info(
-                'Investment status updated',
-                [
-                    'investment_id' => $investmentId,
-                    'company_id'    => $companyId,
-                    'old_status'    => $oldStatus,
-                    'new_status'    => $newStatus,
-                    'amount'        => $amount,
-                ]
-            );
-
-            return true;
-
-        } catch (Throwable $e) {
-
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-
-            $this->logger->error(
-                'Failed to update investment status',
-                [
-                    'investment_id' => $investmentId,
-                    'new_status'    => $newStatus,
-                    'exception'     => $e->getMessage(),
-                ]
-            );
-
-            throw $e;
         }
+
+
+        // 4. Alle genehmigten Investitionen neu berechnen
+        $stmt = $this->pdo->prepare(
+            "SELECT COALESCE(SUM(investment_amount), 0)
+             FROM investments
+             WHERE company_id = :company_id
+             AND status = 'approved'"
+        );
+
+        $stmt->execute([
+            'company_id' => $companyId
+        ]);
+
+        $totalApproved = $stmt->fetchColumn();
+
+
+        // 5. Gesamtinvestitionsbetrag des Unternehmens aktualisieren
+        $stmt = $this->pdo->prepare(
+            'UPDATE companies
+             SET raised_amount = :total
+             WHERE id = :id'
+        );
+
+        $stmt->execute([
+            'total' => $totalApproved,
+            'id' => $companyId
+        ]);
+
+
+        // 6. Transaktion abschließen
+        $this->pdo->commit();
+
+
+        $this->logger->info(
+            'Investment status and company total updated',
+            [
+                'investment_id' => $investmentId,
+                'company_id' => $companyId,
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+                'new_raised_amount' => $totalApproved
+            ]
+        );
+
+        return $oldStatus !== $newStatus;
+
+
+    } catch (Throwable $e) {
+
+        if ($this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+
+        $this->logger->error(
+            'Failed to update investment status',
+            [
+                'investment_id' => $investmentId,
+                'new_status' => $newStatus,
+                'exception' => $e->getMessage()
+            ]
+        );
+
+        throw $e;
     }
+}
 }
