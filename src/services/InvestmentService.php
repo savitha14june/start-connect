@@ -118,4 +118,51 @@ final class InvestmentService
             ];
         }
     }
+
+    public function getAllInvestments(): array
+{
+    return $this->repo->findAll();
+}
+
+
+public function updateInvestmentStatus(
+    int $investmentId,
+    string $newStatus
+): array {
+    if ($investmentId <= 0) {
+        return [
+            'ok' => false,
+            'message' => 'Ungültige Investitions-ID.',
+        ];
+    }
+
+    $allowedStatuses = ['pending', 'approved', 'rejected'];
+
+    if (!in_array($newStatus, $allowedStatuses, true)) {
+        return [
+            'ok' => false,
+            'message' => 'Ungültiger Investitionsstatus.',
+        ];
+    }
+
+    try {
+        $updated = $this->repo->updateStatusAndRaisedAmount(
+            $investmentId,
+            $newStatus
+        );
+
+        return [
+            'ok' => true,
+            'message' => $updated
+                ? 'Investitionsstatus wurde erfolgreich aktualisiert.'
+                : 'Der Investitionsstatus ist bereits aktuell.',
+        ];
+
+    } catch (Throwable $e) {
+        return [
+            'ok' => false,
+            'message' => 'Der Investitionsstatus konnte nicht aktualisiert werden.',
+        ];
+    }
+}
 }
