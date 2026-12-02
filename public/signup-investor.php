@@ -46,8 +46,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $formError = 'Das Formular ist abgelaufen. Bitte lade die Seite neu.';
     }
 
+    $input = [];
     foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]) {
         $raw = $_POST[$name] ?? '';
+        $input[$name] = is_string($raw) ? $raw : '';
         $value = is_string($raw) ? trim($raw) : '';
         if ($type !== 'password') {
             $form[$name] = $value;
@@ -60,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $formError = 'Datenbankverbindung nicht verfügbar. Bitte versuche es später erneut.';
         } else {
             $service = new InvestorSignupService(new InvestorSignupRepo($pdo, $logger));
-            $result = $service->register($_POST);
+            $result = $service->register($input);
 
             if ($result['ok']) {
                 $_SESSION['investor_signup_success'] = true;
@@ -115,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 <?php endif; ?>
 
-                <form class="contact-form" method="post" action="signup-investor.php#registrierung">
+                <form class="contact-form" method="post" novalidate action="signup-investor.php#registrierung">
                     <input type="hidden" name="token" value="<?= h($_SESSION['signup_investor_token']) ?>">
 
                     <?php foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]): ?>

@@ -57,8 +57,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $formError = 'Das Formular ist abgelaufen. Bitte lade die Seite neu.';
     }
 
+    $input = [];
     foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]) {
         $raw = $_POST[$name] ?? '';
+        $input[$name] = is_string($raw) ? $raw : '';
         $value = is_string($raw) ? trim($raw) : '';
         if ($type !== 'password') {
             $form[$name] = $value;
@@ -71,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $formError = 'Datenbankverbindung nicht verfügbar. Bitte versuche es später erneut.';
         } else {
             $service = new CompanySignupService(new CompanySignupRepo($pdo, $logger));
-            $result = $service->register($_POST, $_FILES);
+            $result = $service->register($input, $_FILES);
 
             if ($result['ok']) {
                 $_SESSION['company_signup_success'] = true;
@@ -127,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 <?php endif; ?>
 
-                <form class="contact-form" method="post" enctype="multipart/form-data" action="signup-company.php#registrierung">
+                <form class="contact-form" method="post" novalidate enctype="multipart/form-data" action="signup-company.php#registrierung">
                     <input type="hidden" name="token" value="<?= h($_SESSION['signup_company_token']) ?>">
 
                     <?php foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]): ?>

@@ -61,54 +61,39 @@ class UserService
         $cardLast4 = trim((string) ($input['card_last4'] ?? ''));
         $cardExpiry = trim((string) ($input['card_expiry'] ?? ''));
 
+        $errors = [];
         if ($name === '') {
-            $this->logger->warning('Profil-Aktualisierung fehlgeschlagen: Name fehlt', [
-                'user_id' => $userId,
-                'role'    => $role,
-            ]);
-
-            $label = $role === 'founder' ? 'Name / Ansprechpartner' : 'Vollständiger Name';
-            return ['ok' => false, 'error' => "Bitte geben Sie das Feld „{$label}“ an."];
+            $errors['name'] = 'Bitte geben Sie Ihren Namen ein.';
+        } elseif (mb_strlen($name) > 150) {
+            $errors['name'] = 'Bitte geben Sie höchstens 150 Zeichen ein.';
         }
-
-        if ($telephone !== '' && !preg_match('/^[0-9+\-\s()\/]{5,50}$/', $telephone)) {
-            $this->logger->warning('Profil-Aktualisierung fehlgeschlagen: Ungültige Telefonnummer', [
-                'user_id' => $userId,
-                'role'    => $role,
-            ]);
-
-            return ['ok' => false, 'error' => 'Bitte geben Sie eine gültige Telefonnummer ein.'];
+        if ($role === 'founder' && $address === '') {
+            $errors['address'] = 'Bitte geben Sie Ihre Geschäftsadresse ein.';
+        } elseif (mb_strlen($address) > 255) {
+            $errors['address'] = 'Bitte geben Sie höchstens 255 Zeichen ein.';
+        }
+        if ($telephone !== '' && (!preg_match('/^[0-9+\-\s()\/]{5,50}$/D', $telephone)
+            || strlen(preg_replace('/\D/', '', $telephone)) < 5)) {
+            $errors['telephone'] = 'Bitte geben Sie eine gültige Telefonnummer ein, zum Beispiel +49 511 123456.';
+        }
+        if (mb_strlen($profileBio) > 1500) {
+            $errors['profile_bio'] = 'Bitte kürzen Sie das Profil auf höchstens 1.500 Zeichen.';
         }
 
         if ($role === 'founder') {
-            if ($address === '') {
-                $this->logger->warning('Profil-Aktualisierung fehlgeschlagen: Geschäftsadresse fehlt (Founder)', [
-                    'user_id' => $userId,
-                ]);
-
-                return ['ok' => false, 'error' => 'Als Gründer/Unternehmen ist eine Geschäftsadresse erforderlich.'];
-            }
-
             $cardLast4 = '';
             $cardExpiry = '';
         } else {
-            if ($cardLast4 !== '' && !preg_match('/^\d{4}$/', $cardLast4)) {
-                $this->logger->warning('Profil-Aktualisierung fehlgeschlagen: Ungültige Kartenendziffern', [
-                    'user_id' => $userId,
-                    'role'    => $role,
-                ]);
-
-                return ['ok' => false, 'error' => 'Die letzten 4 Kartenziffern müssen aus genau 4 Ziffern bestehen.'];
+            if ($cardLast4 !== '' && !preg_match('/^[0-9]{4}$/D', $cardLast4)) {
+                $errors['card_last4'] = 'Bitte geben Sie genau die letzten vier Ziffern ein.';
             }
-
-            if ($cardExpiry !== '' && !preg_match('/^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/', $cardExpiry)) {
-                $this->logger->warning('Profil-Aktualisierung fehlgeschlagen: Ungültiges Kartengültigkeitsdatum', [
-                    'user_id' => $userId,
-                    'role'    => $role,
-                ]);
-
-                return ['ok' => false, 'error' => 'Bitte geben Sie das Ablaufdatum im Format MM/JJ oder MM/JJJJ ein.'];
+            if ($cardExpiry !== '' && !preg_match('/^(0[1-9]|1[0-2])\/([0-9]{2}|[0-9]{4})$/D', $cardExpiry)) {
+                $errors['card_expiry'] = 'Bitte geben Sie das Ablaufdatum als MM/JJ oder MM/JJJJ ein, zum Beispiel 12/28.';
             }
+        }
+
+        if ($errors) {
+            return ['ok' => false, 'error' => 'Bitte prüfen Sie die markierten Felder.', 'errors' => $errors];
         }
 
         $updated = $this->userRepo->updatePersonalDetails($userId, [

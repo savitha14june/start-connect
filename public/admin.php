@@ -48,7 +48,8 @@ $companies = $adminRepo->findAllCompanies(
 // Benutzer filtern und abrufen
 // --------------------------------------------------
 
-$userSearch = trim($_GET['user_search'] ?? '');
+$rawUserSearch = $_GET['user_search'] ?? '';
+$userSearch = is_string($rawUserSearch) ? mb_substr(trim($rawUserSearch), 0, 190) : '';
 
 $userRole = $_GET['user_role'] ?? 'all';
 
@@ -197,6 +198,8 @@ header('Cache-Control: private, no-store');
 
 <body>
 
+<a class="skip-link" href="#dashboard">Zum Inhalt springen</a>
+
 <div class="admin-page">
 
 
@@ -245,7 +248,7 @@ header('Cache-Control: private, no-store');
     <!-- Hauptinhalt -->
     <!-- ====================================== -->
 
-    <main class="admin-main" id="dashboard">
+    <main class="admin-main" id="dashboard" tabindex="-1">
 
 
         <!-- Begrüßung -->
@@ -371,6 +374,12 @@ header('Cache-Control: private, no-store');
         <!-- ====================================== -->
 
         <section class="admin-management-section" id="companies">
+            <?php if (($_GET['status'] ?? '') === 'success'): ?>
+                <p class="contact-feedback contact-success" role="status">Der Unternehmensstatus wurde gespeichert.</p>
+            <?php elseif (($_GET['status'] ?? '') === 'error'): ?>
+                <p class="contact-feedback contact-error" role="alert">Der Unternehmensstatus konnte nicht gespeichert werden. Prüfe die Auswahl und versuche es erneut.</p>
+            <?php endif; ?>
+
 
             <div class="admin-section-heading">
 

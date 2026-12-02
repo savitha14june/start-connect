@@ -72,6 +72,14 @@ $iban = strtoupper(preg_replace('/\s+/', '', (string) ($company['iban'] ?? '')))
 $hasPaymentDetails = preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/D', $iban) === 1
     && trim((string) ($company['account_holder'] ?? '')) !== '';
 
+$accountEmail = '';
+if ($canApply) {
+    $account = $pdo->prepare('SELECT email FROM users WHERE id = ?');
+    $account->execute([$investorId]);
+    $accountEmail = (string) $account->fetchColumn();
+    $form['investor_email'] = $accountEmail;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
     $token = $_POST['token'] ?? '';
 
@@ -81,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
 
     foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]) {
         $raw = $_POST[$name] ?? '';
-        $form[$name] = is_string($raw) ? trim($raw) : '';
+        $form[$name] = $name === 'investor_email' ? $accountEmail : (is_string($raw) ? trim($raw) : '');
     }
 
     if (!$canApply || !$hasPaymentDetails) {
@@ -90,9 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
 
     if ($formError === '') {
         $service = new InvestmentService(new InvestmentRepo($pdo, $logger));
-        $account = $pdo->prepare('SELECT email FROM users WHERE id = ?');
-        $account->execute([$investorId]);
-        $form['investor_email'] = (string) $account->fetchColumn();
+        $form['investor_email'] = $accountEmail;
         $result = $service->submitInvestment($form, $company, $investorId);
 
         if ($result['ok']) {
@@ -183,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
                                     Dieses Startup muss zuerst seine IBAN und den Kontoinhaber hinterlegen. Danach kannst du deine Anfrage absenden.
                                 </p>
                             <?php endif; ?>
-                        <form class="contact-form" method="post" action="<?= escape('invest.php?company_id=' . rawurlencode((string) $company['id']) . '#invest-formular') ?>">
+                        <form class="contact-form" method="post" novalidate action="<?= escape('invest.php?company_id=' . rawurlencode((string) $company['id']) . '#invest-formular') ?>">
                             <input type="hidden" name="token" value="<?= escape($_SESSION['invest_token']) ?>">
                             <input type="hidden" name="company_id" value="<?= escape((string) $company['id']) ?>">
 
@@ -209,10 +215,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
                                     <?php else: ?>
                                         <input id="<?= escape($name) ?>" name="<?= escape($name) ?>" type="<?= escape($type) ?>"
                                                autocomplete="<?= escape($autocomplete) ?>" maxlength="<?= $maxLength ?>"
-                                               value="<?= escape($form[$name]) ?>" <?= $required ? 'required' : '' ?>
+                                               value="<?= escape($form[$name]) ?>" <?= $name === 'investor_email' ? 'readonly' : '' ?> <?= $required ? 'required' : '' ?>
                                                <?= $invalid ? 'aria-invalid="true" aria-describedby="' . escape($name) . '-error"' : '' ?>>
                                     <?php endif; ?>
 
+                                    <?php if ($name === 'investor_email'): ?>
+                                        <small>Diese Adresse stammt aus deinem Investorenkonto.</small>
+                                    <?php endif; ?>
                                     <?php if ($invalid): ?>
                                         <p id="<?= escape($name) ?>-error" class="contact-error"><?= escape($errors[$name]) ?></p>
                                     <?php endif; ?>

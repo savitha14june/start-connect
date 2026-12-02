@@ -43,17 +43,23 @@ final class CompanySignupService
             $errors['founder_name'] = 'Maximal 150 Zeichen erlaubt.';
         }
 
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+        if ($email === '') {
+            $errors['email'] = 'Bitte gib deine E-Mail-Adresse ein.';
         } elseif (mb_strlen($email, 'UTF-8') > 190) {
-            $errors['email'] = 'Maximal 190 Zeichen erlaubt.';
+            $errors['email'] = 'Die E-Mail-Adresse darf höchstens 190 Zeichen lang sein.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.';
         }
 
-        if (strlen($password) < 8) {
+        if (mb_strlen($password) < 8) {
             $errors['password'] = 'Das Passwort muss mindestens 8 Zeichen lang sein.';
+        } elseif (strlen($password) > 72) {
+            $errors['password'] = 'Das Passwort ist zu lang. Bitte verwende ein kürzeres Passwort.';
         }
 
-        if ($password !== $passwordConfirm) {
+        if ($passwordConfirm === '') {
+            $errors['password_confirm'] = 'Bitte wiederhole dein Passwort.';
+        } elseif ($password !== $passwordConfirm) {
             $errors['password_confirm'] = 'Die Passwörter stimmen nicht überein.';
         }
 
@@ -91,6 +97,29 @@ final class CompanySignupService
             if ($value === '') {
                 $errors[$field] = $message;
             }
+        }
+
+        if (mb_strlen($phone) > 50) {
+            $errors['telephone'] = 'Maximal 50 Zeichen erlaubt.';
+        }
+        if (mb_strlen($address) > 255) {
+            $errors['address'] = 'Maximal 255 Zeichen erlaubt.';
+        }
+        if (mb_strlen($bio) > 1500) {
+            $errors['profile_bio'] = 'Maximal 1500 Zeichen erlaubt.';
+        }
+        if (mb_strlen($description) > 3000) {
+            $errors['description'] = 'Maximal 3000 Zeichen erlaubt.';
+        }
+        if (mb_strlen($taxNumber) > 100) {
+            $errors['tax_number'] = 'Maximal 100 Zeichen erlaubt.';
+        }
+        if (mb_strlen($accountHolder) > 150) {
+            $errors['account_holder'] = 'Maximal 150 Zeichen erlaubt.';
+        }
+
+        if ($iban !== '' && !preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/D', $iban)) {
+            $errors['iban'] = 'Bitte gib die IBAN mit Ländercode und Prüfziffern ein.';
         }
 
         $valuation = $this->parseDecimal($valuationRaw, 'company_valuation', $errors);
@@ -247,8 +276,8 @@ final class CompanySignupService
         }
 
         $normalized = str_replace([' ', ','], ['', '.'], $raw);
-        if (!is_numeric($normalized) || (float) $normalized < 0) {
-            $errors[$field] = 'Bitte gib einen gültigen positiven Wert ein.';
+        if (!preg_match('/^[0-9]+(?:[.][0-9]{1,2})?$/D', $normalized)) {
+            $errors[$field] = 'Bitte gib eine Zahl mit höchstens zwei Nachkommastellen ein, zum Beispiel 1000,50.';
             return null;
         }
 

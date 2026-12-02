@@ -5,7 +5,9 @@ require_once __DIR__ . '/../includes/session.php';
 
 $loginError = $_SESSION['login_error'] ?? null;
 
-unset($_SESSION['login_error']);
+$fieldErrors = $_SESSION['login_field_errors'] ?? [];
+$loginEmail = $_SESSION['login_email'] ?? '';
+unset($_SESSION['login_error'], $_SESSION['login_field_errors'], $_SESSION['login_email']);
 
 ?>
 
@@ -51,7 +53,7 @@ unset($_SESSION['login_error']);
                 <form
                     class="login-form"
                     action="/start-connect/actions/login.php"
-                    method="POST"
+                    method="POST" novalidate
                 >
 
                     <div class="form-group">
@@ -63,9 +65,15 @@ unset($_SESSION['login_error']);
                             id="email"
                             name="email"
                             placeholder="name@example.com"
+                            value="<?= htmlspecialchars($loginEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
                             required
                             autocomplete="email"
+                            <?= isset($fieldErrors['email']) ? 'aria-invalid="true" aria-describedby="email-error"' : '' ?>
                         >
+
+                        <?php if (isset($fieldErrors['email'])): ?>
+                            <p id="email-error" class="contact-error"><?= htmlspecialchars($fieldErrors['email'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php endif; ?>
 
                     </div>
 
@@ -80,7 +88,12 @@ unset($_SESSION['login_error']);
                             placeholder="Passwort eingeben"
                             required
                             autocomplete="current-password"
+                            <?= isset($fieldErrors['password']) ? 'aria-invalid="true" aria-describedby="password-error"' : '' ?>
                         >
+
+                        <?php if (isset($fieldErrors['password'])): ?>
+                            <p id="password-error" class="contact-error"><?= htmlspecialchars($fieldErrors['password'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php endif; ?>
 
                     </div>
 
