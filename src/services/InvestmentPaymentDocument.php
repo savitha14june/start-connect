@@ -7,12 +7,12 @@ final class InvestmentPaymentDocument
     {
         $statement = $pdo->prepare(
             "SELECT i.id, i.created_at, i.investor_name, i.investment_amount,
-                    i.payment_company, i.payment_company_address, i.payment_iban,
+                    COALESCE(i.payment_company, c.name) AS payment_company, i.payment_company_address, i.payment_iban,
                     i.payment_account_holder, c.logo_path, image.image_data AS startup_logo
              FROM investments i
              JOIN companies c ON c.id = i.company_id
              LEFT JOIN company_images image ON image.company_id = c.id AND image.kind = 'logo'
-             WHERE i.id = ? AND i.investor_user_id = ? AND i.payment_iban IS NOT NULL"
+             WHERE i.id = ? AND i.investor_user_id = ? AND (i.payment_iban IS NOT NULL OR i.status = 'approved')"
         );
         $statement->execute([$id, $investorId]);
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -31,6 +31,36 @@ final class InvestmentPaymentDocument
         $investmentCents = (int) $euros * 100 + (int) $cents;
         $feeCents = intdiv($investmentCents + 25, 50); // 2 %, auf volle Cent gerundet.
         $amount = self::formatMoney($investmentCents);
+        if ($payment['payment_iban'] === null) {
+            $logo = self::startupLogo($payment);
+            $page = "0.063 0.173 0.141 rg 0 655 595 187 re f\n"
+                . "0.86 0.98 0.53 rg 44 780 24 24 re f\n"
+                . "0.063 0.173 0.141 RG 1.8 w 50 786 m 62 798 l 54 798 m 62 798 l 62 790 l S\n"
+                . self::text('StartConnect', 78, 787, 16, true, '1 1 1')
+                . self::text('Investitionsbestätigung', 44, 710, 29, true, '1 1 1')
+                . "0.92 0.96 0.92 rg 44 562 507 76 re f\n"
+                . self::text("ANTRAG SC-$id  ·  BESTÄTIGT", 60, 613, 10, true)
+                . self::text($amount, 60, 581, 24, true);
+            if ($logo !== null) {
+                $page .= "q 58 0 0 58 478 571 cm /StartupLogo Do Q\n";
+            } else {
+                $initial = mb_strtoupper(mb_substr(trim($payment['payment_company']), 0, 1));
+                $page .= "0.81 0.90 0.83 rg 487 578 44 44 re f\n"
+                    . self::text($initial, 501, 591, 22, true);
+            }
+            $y = 542;
+            foreach (['Startup' => $payment['payment_company'], 'Investor' => $payment['investor_name']] as $label => $value) {
+                $page .= self::text($label, 44, $y, 11, true);
+                foreach (explode("\n", wordwrap(self::encode($value), 48, "\n", true)) as $line) {
+                    $page .= self::encodedText($line, 149, $y, 11, false, '0.063 0.173 0.141');
+                    $y -= 17;
+                }
+                $y -= 12;
+            }
+            $page .= self::text('Dieser Bestandsantrag ist als bestätigt gespeichert.', 44, 230, 11)
+                . self::text('Für diesen Beleg ist keine Überweisung erforderlich.', 44, 210, 11);
+            return self::assemble($page, $logo);
+        }
         $fee = self::formatMoney($feeCents);
         $total = self::formatMoney($investmentCents + $feeCents);
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', substr($payment['created_at'], 0, 10));

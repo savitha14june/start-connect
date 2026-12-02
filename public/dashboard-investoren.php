@@ -51,8 +51,11 @@ $loadError = false;
 try {
     $pdo = require __DIR__ . '/../config/db.php';
 
-    $payments = $pdo->prepare('SELECT id, payment_company, status, payment_received_at
-        FROM investments WHERE investor_user_id = ? AND payment_iban IS NOT NULL ORDER BY id DESC');
+    $payments = $pdo->prepare('SELECT i.id, COALESCE(i.payment_company, c.name) AS payment_company,
+               i.status, i.payment_received_at, i.payment_iban IS NULL AS legacy
+        FROM investments i JOIN companies c ON c.id = i.company_id
+        WHERE i.investor_user_id = ? AND (i.payment_iban IS NOT NULL OR i.status = \'approved\')
+        ORDER BY i.id DESC');
     $payments->execute([(int) $_SESSION['user_id']]);
     $paymentRequests = $payments->fetchAll(PDO::FETCH_ASSOC);
 
@@ -196,7 +199,7 @@ try {
                                     <?= $e($request['status'] === 'pending'
                                         ? ($request['payment_received_at'] ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
                                         : $statusLabels[$request['status']]) ?>
-                                    <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">PDF herunterladen</a>
+                                    <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>"><?= $request['legacy'] ? 'Investitionsbestätigung (PDF)' : 'PDF herunterladen' ?></a>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
