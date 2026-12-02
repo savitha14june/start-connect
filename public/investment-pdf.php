@@ -13,13 +13,17 @@ if ($user < 1 || ($_SESSION['user_role'] ?? '') !== 'investor') {
 
 $pdo = require __DIR__ . '/../config/db.php';
 $payment = InvestmentPaymentDocument::find($pdo, (int) $id, $user);
-if (!$payment) {
+$confirmation = ($_GET['document'] ?? '') === 'confirmation';
+if (!$payment || ($confirmation && $payment['status'] !== 'approved')) {
     http_response_code(404);
     exit('Zahlungsübersicht nicht gefunden.');
 }
 
-$pdf = InvestmentPaymentDocument::render($payment);
+$pdf = InvestmentPaymentDocument::render($payment, $confirmation);
+$filename = $confirmation
+    ? 'StartConnect-Bestaetigung-SC-' . (int) $id . '.pdf'
+    : InvestmentPaymentDocument::filename((int) $id);
 header('Cache-Control: private, no-store');
 header('Content-Type: application/pdf');
-header('Content-Disposition: attachment; filename="' . InvestmentPaymentDocument::filename((int) $id) . '"');
+header('Content-Disposition: attachment; filename="' . $filename . '"');
 echo $pdf;

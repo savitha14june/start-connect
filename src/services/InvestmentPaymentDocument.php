@@ -6,7 +6,7 @@ final class InvestmentPaymentDocument
     public static function find(PDO $pdo, int $id, int $investorId): ?array
     {
         $statement = $pdo->prepare(
-            "SELECT i.id, i.created_at, i.investor_name, i.investment_amount,
+            "SELECT i.id, i.created_at, i.investor_name, i.investment_amount, i.status, i.payment_received_at, c.company_valuation,
                     COALESCE(i.payment_company, c.name) AS payment_company, i.payment_company_address, i.payment_iban,
                     i.payment_account_holder, c.logo_path, image.image_data AS startup_logo
              FROM investments i
@@ -23,7 +23,7 @@ final class InvestmentPaymentDocument
         return "StartConnect-SC-$id.pdf";
     }
 
-    public static function render(array $payment): string
+    public static function render(array $payment, bool $confirmation = false): string
     {
         $id = (int) $payment['id'];
         // PDO liefert den DECIMAL-Betrag mit zwei Nachkommastellen.
@@ -31,7 +31,9 @@ final class InvestmentPaymentDocument
         $investmentCents = (int) $euros * 100 + (int) $cents;
         $feeCents = intdiv($investmentCents + 25, 50); // 2 %, auf volle Cent gerundet.
         $amount = self::formatMoney($investmentCents);
-        if ($payment['payment_iban'] === null) {
+        $fee = self::formatMoney($feeCents);
+        $total = self::formatMoney($investmentCents + $feeCents);
+        if ($confirmation || $payment['payment_iban'] === null) {
             $logo = self::startupLogo($payment);
             $page = "0.063 0.173 0.141 rg 0 655 595 187 re f\n"
                 . "0.86 0.98 0.53 rg 44 780 24 24 re f\n"
@@ -48,21 +50,38 @@ final class InvestmentPaymentDocument
                 $page .= "0.81 0.90 0.83 rg 487 578 44 44 re f\n"
                     . self::text($initial, 501, 591, 22, true);
             }
-            $y = 542;
-            foreach (['Startup' => $payment['payment_company'], 'Investor' => $payment['investor_name']] as $label => $value) {
-                $page .= self::text($label, 44, $y, 11, true);
-                foreach (explode("\n", wordwrap(self::encode($value), 48, "\n", true)) as $line) {
-                    $page .= self::encodedText($line, 149, $y, 11, false, '0.063 0.173 0.141');
-                    $y -= 17;
+            $valuation = (float) ($payment['company_valuation'] ?? 0);
+            $share = $valuation > 0 && $investmentCents <= $valuation * 100
+                ? number_format($investmentCents / $valuation, 4, ',', '.') . ' %'
+                : 'Nicht berechenbar';
+            $received = $payment['payment_received_at'] ?? null;
+            $submitted = substr((string) ($payment['created_at'] ?? ''), 0, 10);
+            $y = 532;
+            foreach ([
+                'Startup' => $payment['payment_company'],
+                'Investor' => $payment['investor_name'],
+                'Antragsdatum' => $submitted,
+                'Anlagebetrag an das Startup' => $amount,
+                'Plattformgebühr StartConnect (2 %)' => $fee,
+                'Gesamtbetrag inkl. Gebühr' => $total,
+                'Zahlungseingang gemeldet' => $received ? date('d.m.Y · H:i', strtotime($received)) : 'Nicht dokumentiert',
+                'Unternehmensbewertung' => $valuation > 0 ? number_format($valuation, 2, ',', '.') . ' €' : 'Nicht hinterlegt',
+                'Rechnerischer Anteil' => $share,
+            ] as $label => $value) {
+                $page .= self::text($label, 44, $y, 10, true);
+                foreach (explode("\n", wordwrap(self::encode($value), 43, "\n", true)) as $line) {
+                    $page .= self::encodedText($line, 222, $y, 10, false, '0.063 0.173 0.141');
+                    $y -= 14;
                 }
-                $y -= 12;
+                $page .= "0.83 0.89 0.85 RG 0.5 w 44 $y m 551 $y l S\n";
+                $y -= 17;
             }
-            $page .= self::text('Dieser Bestandsantrag ist als bestätigt gespeichert.', 44, 230, 11)
-                . self::text('Für diesen Beleg ist keine Überweisung erforderlich.', 44, 210, 11);
+            $page .= self::text('Die Investition wurde in StartConnect freigegeben.', 44, 132, 11, true)
+                . self::text('Die Plattformgebühr wird separat ausgewiesen. Ihr Zahlungseingang ist hier nicht bestätigt.', 44, 112, 9)
+                . self::text('Der rechnerische Anteil basiert auf der aktuell hinterlegten Bewertung.', 44, 94, 10)
+                . self::text('Der verbindliche Anteil ergibt sich aus den Beteiligungsunterlagen.', 44, 77, 10);
             return self::assemble($page, $logo);
         }
-        $fee = self::formatMoney($feeCents);
-        $total = self::formatMoney($investmentCents + $feeCents);
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', substr($payment['created_at'], 0, 10));
         $logo = self::startupLogo($payment);
 

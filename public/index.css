@@ -2677,3 +2677,26 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 .founder-example .founder-preview dt {
     color: #d3e8da;
 }
+
+/* Dokumente im Investor-Dashboard */
+.idash-document-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-block: 1.5rem;
+}
+
+.idash-document-grid > .idash-section {
+    margin: 0;
+    min-width: 0;
+}
+
+.idash-document-grid li + li {
+    margin-top: .6rem;
+}
+
+@media (max-width: 48rem) {
+    .idash-document-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
