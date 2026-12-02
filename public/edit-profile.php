@@ -43,6 +43,7 @@ $role = (string) ($initialUser['role'] ?? 'investor');
 $isFounder = ($role === 'founder');
 
 $errorMessage = null;
+$fieldErrors = [];
 $successMessage = $_SESSION['edit_profile_success'] ?? null;
 unset($_SESSION['edit_profile_success']);
 
@@ -59,20 +60,23 @@ $formValues = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf_token'] ?? '';
-    $submitted = [
-        'name'        => (string) ($_POST['name'] ?? ''),
-        'address'     => (string) ($_POST['address'] ?? ''),
-        'telephone'   => (string) ($_POST['telephone'] ?? ''),
-        'profile_bio' => (string) ($_POST['profile_bio'] ?? ''),
-        'card_last4'  => (string) ($_POST['card_last4'] ?? ''),
-        'card_expiry' => (string) ($_POST['card_expiry'] ?? ''),
-    ];
+    $submitted = [];
+    foreach (array_keys($formValues) as $field) {
+        $value = $_POST[$field] ?? '';
+        $submitted[$field] = is_string($value) ? $value : '';
+    }
 
     if (!is_string($token) || !hash_equals($_SESSION['profile_csrf_token'], $token)) {
         $errorMessage = 'Das Formular ist abgelaufen. Bitte laden Sie die Seite neu.';
         $formValues = $submitted;
     } else {
-        $result = $userService->updatePersonalDetails((int) $userId, $submitted);
+        try {
+            $result = $userService->updatePersonalDetails((int) $userId, $submitted);
+        } catch (PDOException $error) {
+            error_log('StartConnect Profil: Speichern fehlgeschlagen, SQLSTATE ' . $error->getCode());
+            $result = ['ok' => false, 'error' => 'Das Profil konnte gerade nicht gespeichert werden. Bitte versuchen Sie es erneut.'];
+        }
+        $fieldErrors = $result['errors'] ?? [];
 
         if ($result['ok']) {
             $_SESSION['user_name'] = trim($submitted['name']);
@@ -176,7 +180,7 @@ function escapeProfile(?string $value): string
                     id="edit-profile-form"
                     class="login-form"
                     action="edit-profile.php"
-                    method="POST"
+                    method="POST" novalidate
                 >
                     <input type="hidden" name="csrf_token" value="<?= escapeProfile($_SESSION['profile_csrf_token']) ?>">
 
@@ -204,7 +208,12 @@ function escapeProfile(?string $value): string
                             placeholder="<?= escapeProfile($roleConfig['namePlaceholder']) ?>"
                             required
                             autocomplete="name"
+                            <?= isset($fieldErrors['name']) ? 'aria-invalid="true" aria-describedby="name-error"' : '' ?>
                         >
+
+                        <?php if (isset($fieldErrors['name'])): ?>
+                            <p id="name-error" class="contact-error"><?= escapeProfile($fieldErrors['name']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <div class="form-group">
@@ -221,7 +230,12 @@ function escapeProfile(?string $value): string
                             placeholder="<?= escapeProfile($roleConfig['addressPlaceholder']) ?>"
                             <?= $isFounder ? 'required' : '' ?>
                             autocomplete="street-address"
+                            <?= isset($fieldErrors['address']) ? 'aria-invalid="true" aria-describedby="address-error"' : '' ?>
                         >
+
+                        <?php if (isset($fieldErrors['address'])): ?>
+                            <p id="address-error" class="contact-error"><?= escapeProfile($fieldErrors['address']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <div class="form-group">
@@ -236,7 +250,12 @@ function escapeProfile(?string $value): string
                             data-initial-value="<?= escapeProfile((string) ($initialUser['telephone'] ?? '')) ?>"
                             placeholder="+49 5121 111001"
                             autocomplete="tel"
+                            <?= isset($fieldErrors['telephone']) ? 'aria-invalid="true" aria-describedby="telephone-error"' : '' ?>
                         >
+
+                        <?php if (isset($fieldErrors['telephone'])): ?>
+                            <p id="telephone-error" class="contact-error"><?= escapeProfile($fieldErrors['telephone']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <div class="form-group">
@@ -250,7 +269,12 @@ function escapeProfile(?string $value): string
                             rows="4"
                             data-initial-value="<?= escapeProfile((string) ($initialUser['profile_bio'] ?? '')) ?>"
                             placeholder="<?= escapeProfile($roleConfig['bioPlaceholder']) ?>"
+                            <?= isset($fieldErrors['profile_bio']) ? 'aria-invalid="true" aria-describedby="profile_bio-error"' : '' ?>
                         ><?= escapeProfile($formValues['profile_bio']) ?></textarea>
+
+                        <?php if (isset($fieldErrors['profile_bio'])): ?>
+                            <p id="profile_bio-error" class="contact-error"><?= escapeProfile($fieldErrors['profile_bio']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <?php if (!$isFounder): ?>
@@ -269,7 +293,12 @@ function escapeProfile(?string $value): string
                                     value="<?= escapeProfile($formValues['card_last4']) ?>"
                                     data-initial-value="<?= escapeProfile((string) ($initialUser['card_last4'] ?? '')) ?>"
                                     placeholder="1234"
+                                    <?= isset($fieldErrors['card_last4']) ? 'aria-invalid="true" aria-describedby="card_last4-error"' : '' ?>
                                 >
+
+                                <?php if (isset($fieldErrors['card_last4'])): ?>
+                                    <p id="card_last4-error" class="contact-error"><?= escapeProfile($fieldErrors['card_last4']) ?></p>
+                                <?php endif; ?>
                             </div>
 
                             <div class="form-group">
@@ -285,7 +314,12 @@ function escapeProfile(?string $value): string
                                     value="<?= escapeProfile($formValues['card_expiry']) ?>"
                                     data-initial-value="<?= escapeProfile((string) ($initialUser['card_expiry'] ?? '')) ?>"
                                     placeholder="12/28"
+                                    <?= isset($fieldErrors['card_expiry']) ? 'aria-invalid="true" aria-describedby="card_expiry-error"' : '' ?>
                                 >
+
+                                <?php if (isset($fieldErrors['card_expiry'])): ?>
+                                    <p id="card_expiry-error" class="contact-error"><?= escapeProfile($fieldErrors['card_expiry']) ?></p>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endif; ?>

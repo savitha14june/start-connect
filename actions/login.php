@@ -17,8 +17,19 @@ $passwordInput = $_POST['password'] ?? '';
 $email = is_string($emailInput) ? trim($emailInput) : '';
 $loginPassword = is_string($passwordInput) ? $passwordInput : '';
 
-if ($email === '' || $loginPassword === '') {
-    $_SESSION['login_error'] = 'Bitte gib deine E-Mail-Adresse und dein Passwort ein.';
+$fieldErrors = [];
+if ($email === '') {
+    $fieldErrors['email'] = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
+} elseif (strlen($email) > 190 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $fieldErrors['email'] = 'Bitte geben Sie eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.';
+}
+if ($loginPassword === '') {
+    $fieldErrors['password'] = 'Bitte geben Sie Ihr Passwort ein.';
+}
+$_SESSION['login_email'] = substr($email, 0, 190);
+if ($fieldErrors) {
+    $_SESSION['login_field_errors'] = $fieldErrors;
+    $_SESSION['login_error'] = 'Bitte prüfen Sie die markierten Felder.';
     header('Location: ' . $loginPage, true, 303);
     exit;
 }
@@ -43,7 +54,7 @@ try {
     }
 
     session_regenerate_id(true);
-    unset($_SESSION['login_error']);
+    unset($_SESSION['login_error'], $_SESSION['login_email'], $_SESSION['login_field_errors']);
 
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['user_name'] = (string) $user['name'];
@@ -71,72 +82,3 @@ try {
     header('Location: ' . $loginPage, true, 303);
     exit;
 }
-
-
-/*declare(strict_types=1);
-
-session_start();
-
-// Nur POST-Anfragen erlauben
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /start-connect/public/login.php');
-    exit;
-}
-
-// Formulardaten lesen
-$email = trim((string) ($_POST['email'] ?? ''));
-$loginPassword = (string) ($_POST['password'] ?? '');
-
-// Eingaben prüfen
-if ($email === '' || $loginPassword === '') {
-    $_SESSION['login_error'] = 'Bitte E-Mail-Adresse und Passwort eingeben.';
-    header('Location: /start-connect/public/login.php');
-    exit;
-}
-
-try {
-    // Datenbankverbindung
-    $pdo = require __DIR__ . '/../config/db.php';
-
-    // UserRepo laden
-    require_once __DIR__ . '/../src/repositories/UserRepo.php';
-
-    $userRepo = new UserRepo($pdo);
-
-    // Benutzer anhand der E-Mail suchen
-    $user = $userRepo->findByEmail($email);
-
-    // Login prüfen
-    if (!$user || $loginPassword !== (string) $user['password_hash']) {
-        $_SESSION['login_error'] = 'E-Mail-Adresse oder Passwort ist ungültig.';
-        header('Location: /start-connect/public/login.php');
-        exit;
-    }
-
-    // Session-ID erneuern
-    session_regenerate_id(true);
-
-    // Benutzerdaten speichern
-    $_SESSION['user_id'] = (int) $user['id'];
-    $_SESSION['user_name'] = (string) $user['name'];
-    $_SESSION['user_role'] = (string) $user['role'];
-
-    // Weiterleitung nach Rolle
-    $redirectUrl = match ($user['role']) {
-        'founder' => '/start-connect/public/dashboard-founder.php',
-        'admin'   => '/start-connect/public/dashboard-admin.php',
-        default   => '/start-connect/public/startups.php',
-    };
-
-    header('Location: ' . $redirectUrl);
-    exit;
-
-} catch (Throwable $e) {
-    error_log('Login error: ' . $e->getMessage());
-
-    $_SESSION['login_error'] = 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
-    header('Location: /start-connect/public/login.php');
-    exit;
-}
-
-*/

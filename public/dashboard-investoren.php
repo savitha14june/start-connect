@@ -204,7 +204,7 @@ try {
                                         <?= $e($request['status'] === 'pending'
                                             ? ($request['payment_received_at'] ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
                                             : $statusLabels[$request['status']]) ?>
-                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">Zahlungsübersicht (PDF)</a>
+                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>" aria-label="Zahlungsübersicht für <?= $e($request['payment_company']) ?>, Antrag SC-<?= (int) $request['id'] ?> (PDF)">Zahlungsübersicht (PDF)</a>
                                     </li>
                                 <?php endforeach; ?>
                             </ul>
@@ -219,7 +219,7 @@ try {
                                 <?php foreach ($confirmations as $request): ?>
                                     <li>
                                         <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?>
-                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>&amp;document=confirmation">Bestätigung (PDF)</a>
+                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>&amp;document=confirmation" aria-label="Investitionsbestätigung für <?= $e($request['payment_company']) ?>, Antrag SC-<?= (int) $request['id'] ?> (PDF)">Bestätigung (PDF)</a>
                                     </li>
                                 <?php endforeach; ?>
                             </ul>

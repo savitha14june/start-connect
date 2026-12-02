@@ -149,6 +149,10 @@ try {
 
                 <section class="idash-section" id="investoren" aria-labelledby="investors-title">
                     <h2 id="investors-title">Investoren (<?= count($investors) ?>)</h2>
+                    <?php if (isset($_SESSION['founder_payment_notice'])): ?>
+                        <p role="status"><?= $e($_SESSION['founder_payment_notice']) ?></p>
+                        <?php unset($_SESSION['founder_payment_notice']); ?>
+                    <?php endif; ?>
                     <p>Übersicht der Investoren, die in deine Startups investiert oder eine Anfrage gestellt haben.</p>
                     <div class="idash-panel">
                         <?php if ($investors === []): ?>

@@ -59,14 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form[$name] = $value;
 
         if ($required && $value === '') {
-            $errors[$name] = 'Bitte fülle dieses Feld aus.';
+            $errors[$name] = 'Bitte fülle das Feld „' . $label . '“ aus.';
         } elseif (preg_match('/\A.{0,' . $maxLength . '}\z/us', $value) !== 1) {
             $errors[$name] = 'Bitte kürze die Eingabe auf maximal ' . $maxLength . ' Zeichen.';
         }
     }
 
-    if ($form['email'] !== '' && !filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+    if (!isset($errors['email']) && $form['email'] !== '' && !filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.';
+    }
+
+    if ($errors && $formError === '') {
+        $formError = 'Bitte prüfe die markierten Felder.';
     }
 
     if ($errors === [] && $formError === '') {
@@ -180,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 <?php endif; ?>
 
-                <form class="contact-form" method="post" action="kontakt.php#kontaktformular">
+                <form class="contact-form" method="post" novalidate action="kontakt.php#kontaktformular">
                     <input type="hidden" name="token" value="<?= contactEscape($_SESSION['contact_token']) ?>">
 
                     <?php foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]): ?>

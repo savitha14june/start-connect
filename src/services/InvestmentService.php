@@ -44,10 +44,12 @@ final class InvestmentService
             $errors['investor_name'] = 'Maximal 150 Zeichen erlaubt.';
         }
 
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['investor_email'] = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+        if ($email === '') {
+            $errors['investor_email'] = 'In deinem Konto fehlt eine E-Mail-Adresse. Bitte ergänze sie im Profil.';
         } elseif (mb_strlen($email, 'UTF-8') > 190) {
-            $errors['investor_email'] = 'Maximal 190 Zeichen erlaubt.';
+            $errors['investor_email'] = 'Die E-Mail-Adresse darf höchstens 190 Zeichen lang sein.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['investor_email'] = 'Die E-Mail-Adresse in deinem Konto ist ungültig. Bitte korrigiere sie im Profil.';
         }
 
         if ($phone !== '' && mb_strlen($phone, 'UTF-8') > 50) {
@@ -59,18 +61,18 @@ final class InvestmentService
         }
 
         $normalizedAmount = str_replace([' ', ','], ['', '.'], $amountRaw);
-        $amountFloat = is_numeric($normalizedAmount) ? (float) $normalizedAmount : 0.0;
+        $amountFloat = preg_match('/^[0-9]+(?:[.][0-9]{1,2})?$/D', $normalizedAmount) ? (float) $normalizedAmount : 0.0;
         $minInvest = isset($company['minimum_investment']) && $company['minimum_investment'] !== null && $company['minimum_investment'] !== ''
             ? (float) $company['minimum_investment']
             : 0.0;
 
-        if ($amountRaw === '' || !is_numeric($normalizedAmount) || $amountFloat <= 0) {
-            $errors['investment_amount'] = 'Bitte gib einen gültigen Betrag größer als 0 € an.';
+        if ($amountFloat <= 0) {
+            $errors['investment_amount'] = 'Bitte gib einen Betrag größer als 0 € mit höchstens zwei Nachkommastellen ein.';
         } elseif ($amountFloat > 999999999.99) {
             $errors['investment_amount'] = 'Der Betrag ist zu hoch.';
         } elseif ($minInvest > 0 && $amountFloat < $minInvest) {
             $errors['investment_amount'] = 'Der Betrag liegt unter dem Mindestinvestment von '
-                . number_format($minInvest, 0, ',', '.') . ' €.';
+                . number_format($minInvest, 2, ',', '.') . ' €.';
         }
 
         if ($notes !== '' && mb_strlen($notes, 'UTF-8') > 2000) {
@@ -153,6 +155,7 @@ public function updateInvestmentStatus(
 
         return [
             'ok' => true,
+            'changed' => $updated,
             'message' => $updated
                 ? 'Investitionsstatus wurde erfolgreich aktualisiert.'
                 : 'Der Investitionsstatus ist bereits aktuell.',

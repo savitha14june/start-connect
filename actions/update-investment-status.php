@@ -10,6 +10,7 @@ $pdo = require __DIR__ . '/../config/db.php';
 // Repository und Service
 require_once __DIR__ . '/../src/repositories/InvestmentRepo.php';
 require_once __DIR__ . '/../src/services/InvestmentService.php';
+require_once __DIR__ . '/../src/services/InvestmentPaymentMailer.php';
 
 
 // Nur POST-Anfragen erlauben
@@ -25,7 +26,8 @@ $investmentId = filter_var(
     FILTER_VALIDATE_INT
 );
 
-$newStatus = trim($_POST['status'] ?? '');
+$rawStatus = $_POST['status'] ?? '';
+$newStatus = is_string($rawStatus) ? trim($rawStatus) : '';
 
 
 // Eingaben überprüfen
@@ -58,8 +60,30 @@ $result = $investmentService->updateInvestmentStatus(
 );
 
 
-// Ergebnis in der Session speichern
-$_SESSION['admin_investment_notice'] = $result['message'];
+$notice = $result['message'];
+if (($result['changed'] ?? false) && $newStatus === 'approved') {
+    $sent = false;
+    try {
+        $statement = $pdo->prepare(
+            'SELECT u.id, u.email FROM investments i JOIN users u ON u.id = i.investor_user_id WHERE i.id = ?'
+        );
+        $statement->execute([$investmentId]);
+        $investor = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($investor) {
+            $payment = InvestmentPaymentDocument::find($pdo, $investmentId, (int) $investor['id']);
+            if ($payment !== null) {
+                $sent = InvestmentPaymentMailer::send($investor['email'], $payment, true);
+            }
+        }
+    } catch (Throwable) {
+        error_log('StartConnect: Versand der Investitionsbestätigung fehlgeschlagen.');
+    }
+    $notice .= $sent
+        ? ' Die Bestätigungs-E-Mail wurde zum Versand übergeben.'
+        : ' Die E-Mail konnte nicht versendet werden. Die PDF ist im Investor-Dashboard verfügbar.';
+}
+
+$_SESSION['admin_investment_notice'] = $notice;
 
 
 // Zur Admin-Seite zurückkehren
