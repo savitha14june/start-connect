@@ -9,6 +9,8 @@ require_once __DIR__ . '/../src/repositories/StartupRepo.php';
 require_once __DIR__ . '/../src/repositories/InvestmentRepo.php';
 require_once __DIR__ . '/../src/services/InvestmentService.php';
 
+require_once __DIR__ . '/../src/services/InvestmentPaymentMailer.php';
+
 use App\Logger;
 
 $logger = new Logger(__DIR__ . '/../logs/app.log');
@@ -96,20 +98,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
         if ($result['ok']) {
             $_SESSION['invest_success'] = true;
             $_SESSION['invest_id'] = (int) $result['investmentId'];
-            $sender = getenv('STARTCONNECT_MAIL_FROM');
             $_SESSION['invest_mail_sent'] = false;
-            if (is_string($sender) && filter_var($sender, FILTER_VALIDATE_EMAIL)) {
-                try {
-                    $_SESSION['invest_mail_sent'] = @mail(
-                        $form['investor_email'],
-                        'StartConnect: Investitionsanfrage gespeichert',
-                        'Deine Anfrage SC-' . $_SESSION['invest_id']
-                        . ' wurde gespeichert. Die Zahlungsuebersicht findest du nach dem Login in deinem Dashboard.',
-                        ['From' => $sender, 'Content-Type' => 'text/plain; charset=UTF-8']
-                    );
-                } catch (Throwable) {
-                    error_log('StartConnect: Investitionsmail konnte nicht versendet werden.');
+            try {
+                $payment = InvestmentPaymentDocument::find($pdo, $_SESSION['invest_id'], $investorId);
+                if ($payment !== null) {
+                    $_SESSION['invest_mail_sent'] = InvestmentPaymentMailer::send($form['investor_email'], $payment);
                 }
+            } catch (Throwable) {
+                error_log('StartConnect: E-Mail mit Zahlungsübersicht konnte nicht erstellt oder versendet werden.');
             }
             $_SESSION['invest_amount'] = $form['investment_amount'];
             $_SESSION['invest_token'] = bin2hex(random_bytes(32));
@@ -176,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $company !== null) {
 
                         <?php if ($submittedId > 0): ?>
                             <p><a class="button button-dark" href="investment-pdf.php?id=<?= $submittedId ?>">Zahlungsübersicht herunterladen (PDF)</a></p>
-                            <p><?= $mailSent ? 'Die Bestätigung wurde zum E-Mail-Versand übergeben.' : 'Die E-Mail konnte nicht versendet werden. Die PDF bleibt im Dashboard verfügbar.' ?></p>
+                            <p><?= $mailSent ? 'Die E-Mail mit der PDF wurde zum Versand übergeben.' : 'Die E-Mail konnte nicht versendet werden. Die PDF bleibt im Dashboard verfügbar.' ?></p>
                         <?php endif; ?>
 
                         <?php if (!$canApply): ?>
