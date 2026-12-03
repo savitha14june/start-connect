@@ -54,4 +54,28 @@ class AdminRepo
          'companyId' => $companyId
      ]);
   }
+
+  // Alle Kontakt-Nachrichten abrufen
+public function getAllMessages(): array
+{
+    $stmt = $this->pdo->query("
+        SELECT *
+        FROM contact_messages
+        ORDER BY created_at DESC
+    ");
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Anzahl der offenen Nachrichten
+public function countOpenMessages(): int
+{
+    $stmt = $this->pdo->query("
+        SELECT COUNT(*)
+        FROM contact_messages
+        WHERE status = 'open'
+    ");
+
+    return (int) $stmt->fetchColumn();
+}
 }

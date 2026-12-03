@@ -37,4 +37,16 @@ class AdminService
 
         return $this->adminRepo->updateCompanyStatus($companyId, $status);
     }
+
+    // Alle Kontakt-Nachrichten abrufen
+public function getAllMessages(): array
+{
+    return $this->adminRepo->getAllMessages();
+}
+
+// Anzahl der offenen Nachrichten
+public function getOpenMessagesCount(): int
+{
+    return $this->adminRepo->countOpenMessages();
+}
 }

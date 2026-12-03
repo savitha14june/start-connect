@@ -285,3 +285,127 @@
 [2026-12-02 10:47:21] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"rejected","new_status":"pending","new_raised_amount":"7608.00"}
 [2026-12-02 10:47:24] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"pending","new_status":"pending","new_raised_amount":"7608.00"}
 [2026-12-02 10:47:28] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"pending","new_status":"rejected","new_raised_amount":"7608.00"}
+[2026-12-02 10:57:28] [INFO] Registered investor account {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 10:57:52] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 10:58:38] [INFO] Login erfolgreich {"user_id":14,"email":"test@test.de"}
+[2026-12-02 10:59:32] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 10:59:36] [INFO] Loaded company details {"company_id":15,"found":true}
+[2026-12-02 10:59:46] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 10:59:48] [INFO] Loaded company details {"company_id":15,"found":true}
+[2026-12-02 11:00:01] [INFO] Loaded company details {"company_id":15,"found":true}
+[2026-12-02 11:00:37] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:00:43] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"rejected","new_status":"approved","new_raised_amount":"8400.00"}
+[2026-12-02 11:00:46] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"approved","new_status":"pending","new_raised_amount":"7608.00"}
+[2026-12-02 11:00:52] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"pending","new_status":"approved","new_raised_amount":"8400.00"}
+[2026-12-02 11:01:03] [INFO] Investment status and company total updated {"investment_id":32,"company_id":60,"old_status":"approved","new_status":"rejected","new_raised_amount":"7608.00"}
+[2026-12-02 11:01:19] [INFO] Loaded company details {"company_id":15,"found":true}
+[2026-12-02 11:01:22] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:01:32] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:01:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:01:46] [INFO] Loaded company details {"company_id":34,"found":true}
+[2026-12-02 11:01:49] [INFO] Loaded company details {"company_id":34,"found":true}
+[2026-12-02 11:01:59] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:02:01] [INFO] Loaded company details {"company_id":36,"found":true}
+[2026-12-02 11:02:04] [INFO] Loaded company details {"company_id":36,"found":true}
+[2026-12-02 11:03:12] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:03:39] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:03:55] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:05:15] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:06:10] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:06:11] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:06:15] [INFO] Loaded company details {"company_id":15,"found":true}
+[2026-12-02 11:06:18] [INFO] Loaded company details {"company_id":15,"found":true}
+[2026-12-02 11:06:25] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:06:27] [INFO] Loaded company details {"company_id":36,"found":true}
+[2026-12-02 11:06:29] [INFO] Loaded company details {"company_id":36,"found":true}
+[2026-12-02 11:07:17] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:10:12] [INFO] Loaded company details {"company_id":36,"found":true}
+[2026-12-02 11:10:14] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:10:17] [INFO] Loaded company details {"company_id":38,"found":true}
+[2026-12-02 11:10:19] [INFO] Loaded company details {"company_id":38,"found":true}
+[2026-12-02 11:10:42] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:11:47] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:11:48] [INFO] Loaded approved companies {"category":"GreenTrch/Energie","min_funding":null,"max_funding":null,"count":1}
+[2026-12-02 11:11:49] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 11:11:52] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 11:12:39] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 11:12:53] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 11:12:53] [INFO] Saved investment interest {"investment_id":300,"company_id":13,"investor_email":"safa123@test.de","investment_amount":"5000.00"}
+[2026-12-02 11:12:53] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 11:13:14] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:13:38] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 11:14:07] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:14:10] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:14:16] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:15:01] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:15:10] [INFO] Investment status and company total updated {"investment_id":300,"company_id":13,"old_status":"pending","new_status":"approved","new_raised_amount":"5000.00"}
+[2026-12-02 11:15:32] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:15:34] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:15:38] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:16:31] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:16:33] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:17:20] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:17:24] [INFO] Loaded company details {"company_id":16,"found":true}
+[2026-12-02 11:17:30] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:18:04] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:20:42] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:21:30] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:23:21] [INFO] Investment status and company total updated {"investment_id":182,"company_id":26,"old_status":"approved","new_status":"pending","new_raised_amount":"8215.00"}
+[2026-12-02 11:24:19] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:27:57] [INFO] Registered investor account {"user_id":153,"email":"hiba123@test.de"}
+[2026-12-02 11:28:12] [INFO] Login erfolgreich {"user_id":153,"email":"hiba123@test.de"}
+[2026-12-02 11:29:20] [ERROR] Failed to fetch approved companies {"category":"all","min_funding":null,"max_funding":null,"exception":"SQLSTATE[HY000]: General error: 2006 MySQL server has gone away"}
+[2026-12-02 11:29:41] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:30:01] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:31:21] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:31:27] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:34:04] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:51:45] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:51:53] [INFO] Investment status and company total updated {"investment_id":300,"company_id":13,"old_status":"approved","new_status":"pending","new_raised_amount":"0.00"}
+[2026-12-02 11:52:13] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:53:38] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 11:53:44] [INFO] Investment status and company total updated {"investment_id":300,"company_id":13,"old_status":"pending","new_status":"approved","new_raised_amount":"5000.00"}
+[2026-12-02 11:54:06] [INFO] Login erfolgreich {"user_id":152,"email":"safa123@test.de"}
+[2026-12-02 11:56:09] [INFO] Login erfolgreich {"user_id":153,"email":"hiba123@test.de"}
+[2026-12-02 11:56:24] [INFO] Added company to investor favorites {"user_id":153,"company_id":63,"inserted":true}
+[2026-12-02 11:56:27] [INFO] Added company to investor favorites {"user_id":153,"company_id":59,"inserted":true}
+[2026-12-02 11:56:44] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:56:54] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:56:57] [INFO] Loaded company details {"company_id":16,"found":true}
+[2026-12-02 11:57:00] [INFO] Loaded company details {"company_id":16,"found":true}
+[2026-12-02 11:57:05] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 11:57:15] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:01:13] [INFO] Loaded company details {"company_id":58,"found":true}
+[2026-12-02 12:01:16] [INFO] Loaded company details {"company_id":58,"found":true}
+[2026-12-02 12:03:54] [INFO] Saved contact message to database {"contact_message_id":15,"email":"safa123@test.de","status":"open"}
+[2026-12-02 12:05:43] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:05:53] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:06:03] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:06:13] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:06:23] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:06:33] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:06:43] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 12:14:01] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 18:49:12] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 19:12:51] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 19:58:06] [WARNING] Login fehlgeschlagen {"email":"marwa123@test.de"}
+[2026-12-02 19:58:16] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 20:09:20] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 20:11:52] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 20:17:23] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 20:31:56] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 20:39:47] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 20:40:28] [INFO] Loaded company details {"company_id":59,"found":true}
+[2026-12-02 20:40:30] [INFO] Loaded company details {"company_id":59,"found":true}
+[2026-12-02 20:40:39] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 20:40:46] [INFO] Loaded approved companies {"category":"GreenTrch/Energie","min_funding":null,"max_funding":null,"count":1}
+[2026-12-02 20:40:47] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 20:40:50] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 20:41:26] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 20:41:26] [INFO] Saved investment interest {"investment_id":301,"company_id":13,"investor_email":"hiba123@test.de","investment_amount":"7000.00"}
+[2026-12-02 20:41:26] [INFO] Loaded company details {"company_id":13,"found":true}
+[2026-12-02 20:42:05] [INFO] Investment status and company total updated {"investment_id":301,"company_id":13,"old_status":"pending","new_status":"approved","new_raised_amount":"12000.00"}
+[2026-12-02 21:02:14] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-02 21:06:45] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}
+[2026-12-02 23:07:12] [INFO] Loaded approved companies {"category":"all","min_funding":null,"max_funding":null,"count":52}
+[2026-12-03 09:03:52] [INFO] Login erfolgreich {"user_id":148,"email":"marwa123@test.de"}

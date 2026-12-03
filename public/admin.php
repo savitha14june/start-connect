@@ -3,32 +3,45 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/admin-auth.php';
+require_once __DIR__ . '/../includes/scroll-top.php';
 
 // Datenbankverbindung
 $pdo = require __DIR__ . '/../config/db.php';
 
-// Repositories und Services
+// Repositories und Services laden
 require_once __DIR__ . '/../src/repositories/AdminRepo.php';
 require_once __DIR__ . '/../src/repositories/InvestmentRepo.php';
 require_once __DIR__ . '/../src/services/InvestmentService.php';
-
+require_once __DIR__ . '/../src/services/AdminService.php';
 
 // --------------------------------------------------
 // Repositories und Services vorbereiten
 // --------------------------------------------------
 
-$messages = $pdo->query('SELECT * FROM contact_messages ORDER BY created_at DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC);
-$messageNotice = $_SESSION['admin_contact_notice'] ?? null;
-unset($_SESSION['admin_contact_notice']);
-$messageEscape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 $adminRepo = new AdminRepo($pdo);
 
+// AdminService erstellen
+$adminService = new AdminService($adminRepo);
+
+// Logger erstellen
 $logger = new \App\Logger(__DIR__ . '/../logs/app.log');
 
+// InvestmentRepo erstellen
 $investmentRepo = new InvestmentRepo($pdo, $logger);
+
+// InvestmentService erstellen
 $investmentService = new InvestmentService($investmentRepo);
 
+
+// Alle Kontakt-Nachrichten aus der Datenbank abrufen
+$messages = $adminService->getAllMessages();
+
+// Gesamtanzahl aller Kontakt-Nachrichten ermitteln
+$totalMessages = count($messages);
+
+// Anzahl der Nachrichten mit dem Status "open" ermitteln
+$openMessages = $adminService->getOpenMessagesCount();
 
 // --------------------------------------------------
 // Unternehmen filtern
@@ -173,7 +186,14 @@ $openMessages = (int) $pdo->query(
 // Investitionsanfragen abrufen
 // --------------------------------------------------
 
-$investments = $investmentService->getAllInvestments();
+// Suche nach Firmenname
+$investmentCompanySearch = trim($_GET['investment_company'] ?? '');
+
+// Suche nach Investorenname
+$investmentInvestorSearch = trim($_GET['investment_investor'] ?? '');
+
+// Gefilterte Investitionen abrufen
+$investments = $investmentService->getAllInvestments($investmentCompanySearch, $investmentInvestorSearch);
 
 $investmentNotice = $_SESSION['admin_investment_notice'] ?? '';
 unset($_SESSION['admin_investment_notice']);
@@ -585,7 +605,14 @@ header('Cache-Control: private, no-store');
         <!-- Benutzer verwalten -->
         <!-- ====================================== -->
 
-        <section class="admin-management-section" id="users">
+        <section class="admin-management-section" id="users" style="
+        padding: 28px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    ">
 
             <div class="admin-section-heading">
 
@@ -607,8 +634,8 @@ header('Cache-Control: private, no-store');
             <form
                 method="GET"
                 action="admin.php"
-                class="admin-filter-form"
-            >
+                class="admin-filter-form"  style="padding: 16px; margin-bottom: 22px;
+                 background: var(--canvas); border: 1px solid var(--line); border-radius: 16px;">
 
                 <label for="user_search">
                     Name oder E-Mail:
@@ -781,7 +808,9 @@ header('Cache-Control: private, no-store');
         <!-- Investitionen verwalten -->
         <!-- ====================================== -->
 
-        <section class="admin-management-section" id="investments">
+        <section class="admin-management-section" id="investments"  style=" padding: 28px;
+         background: var(--surface); border: 1px solid var(--line);
+          border-radius: 24px; box-shadow: var(--shadow);overflow: hidden;">
 
             <div class="admin-section-heading">
 
@@ -813,6 +842,50 @@ header('Cache-Control: private, no-store');
                 </p>
 
             <?php endif; ?>
+            <!-- Investitionen filtern -->
+             <form method="GET" action="admin.php#investments" class="admin-filter-form"
+              style=" padding: 16px; margin-bottom: 22px; background: var(--canvas);
+              border: 1px solid var(--line); border-radius: 16px;">
+
+    <label for="investment_company">
+        Unternehmen:
+    </label>
+
+    <input
+        type="text"
+        name="investment_company"
+        id="investment_company"
+        placeholder="Firmenname suchen..."
+        value="<?= htmlspecialchars(
+            $investmentCompanySearch,
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+    >
+
+    <label for="investment_investor">
+        Investor:
+    </label>
+
+    <input
+        type="text"
+        name="investment_investor"
+        id="investment_investor"
+        placeholder="Investorenname suchen..."
+        value="<?= htmlspecialchars(
+            $investmentInvestorSearch,
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+    >
+
+    <button
+        type="submit"
+        class="admin-filter-button"
+    >
+        Filtern
+    </button>
+</form>
 
 
             <!-- Investitionen Tabelle -->
@@ -916,6 +989,7 @@ header('Cache-Control: private, no-store');
                                             method="POST"
                                             action="../actions/update-investment-status.php"
                                             class="admin-status-form"
+                                            style="display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;"
                                         >
 
                                             <input
@@ -968,58 +1042,6 @@ header('Cache-Control: private, no-store');
 
                 </div>
 
-            <?php endif; ?>
-
-        </section>
-
-
-
-        <!-- ====================================== -->
-        <!-- Nachrichten verwalten -->
-        <!-- ====================================== -->
-
-        <section class="admin-management-section" id="messages">
-
-            <div class="admin-section-heading">
-
-                <div>
-
-                    <h2>Nachrichten verwalten</h2>
-
-                    <p>
-                        Nachrichten und Kontaktanfragen verwalten.
-                    </p>
-
-                </div>
-
-            </div>
-
-            <?php if ($messageNotice !== null): ?>
-                <p role="status"><?= $messageEscape($messageNotice) ?></p>
-            <?php endif; ?>
-            <?php if (!$messages): ?>
-                <p>Es liegen keine Kontaktanfragen vor.</p>
-            <?php else: ?>
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
-                        <thead><tr><th>Vorname / Name</th><th>Nachname</th><th>E-Mail</th><th>Telefon</th><th>Nachricht</th><th>Status</th><th>Aktion</th></tr></thead>
-                        <tbody>
-                        <?php foreach ($messages as $message): ?>
-                            <tr>
-                                <td><?= $messageEscape($message['first_name'] ?? $message['name']) ?></td>
-                                <td><?= $messageEscape($message['last_name'] ?? '–') ?></td>
-                                <td><?= $messageEscape($message['email']) ?></td>
-                                <td><?= $messageEscape($message['phone'] ?? '–') ?></td>
-                                <td><strong><?= $messageEscape($message['subject']) ?></strong>
-                                    <div style="white-space: pre-wrap; overflow-wrap: anywhere"><?= $messageEscape($message['message']) ?></div>
-                                </td>
-                                <td><?= $message['status'] === 'resolved' ? 'Beantwortet' : 'Offen' ?></td>
-                                <td><a class="button button-dark" href="admin-contact-reply.php?id=<?= (int) $message['id'] ?>">Antworten</a></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
             <?php endif; ?>
 
         </section>
