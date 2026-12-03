@@ -22,4 +22,7 @@ $update = $pdo->prepare("UPDATE investments i
       AND i.payment_iban IS NOT NULL AND i.payment_received_at IS NULL");
 $update->execute([$id, $founder]);
 
-header('Location: dashboard-founder.php', true, 303);
+$_SESSION['founder_payment_notice'] = $update->rowCount() === 1
+    ? 'Der Zahlungseingang wurde gespeichert.'
+    : 'Der Zahlungseingang konnte nicht bestätigt werden. Der Antrag ist möglicherweise bereits bearbeitet.';
+header('Location: dashboard-founder.php#investoren', true, 303);

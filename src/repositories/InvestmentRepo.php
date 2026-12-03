@@ -26,7 +26,11 @@ final class InvestmentRepo
      *   investor_address: ?string,
      *   investment_amount: string,
      *   notes: ?string,
-     *   status: string
+     *   status: string,
+     *   payment_company: ?string,
+     *   payment_company_address: ?string,
+     *   payment_iban: ?string,
+     *   payment_account_holder: ?string
      * } $data
      */
     public function create(array $data): int
@@ -40,7 +44,11 @@ final class InvestmentRepo
                     investor_address,
                     investment_amount,
                     notes,
-                    status
+                    status,
+                    payment_company,
+                    payment_company_address,
+                    payment_iban,
+                    payment_account_holder
                 ) VALUES (
                     :company_id,
                     :investor_user_id,
@@ -50,7 +58,11 @@ final class InvestmentRepo
                     :investor_address,
                     :investment_amount,
                     :notes,
-                    :status
+                    :status,
+                    :payment_company,
+                    :payment_company_address,
+                    :payment_iban,
+                    :payment_account_holder
                 )';
 
         try {
@@ -66,6 +78,10 @@ final class InvestmentRepo
                 'investment_amount' => $data['investment_amount'],
                 'notes'             => $data['notes'],
                 'status'            => $data['status'],
+                'payment_company' => $data['payment_company'] ?? null,
+                'payment_company_address' => $data['payment_company_address'] ?? null,
+                'payment_iban' => $data['payment_iban'] ?? null,
+                'payment_account_holder' => $data['payment_account_holder'] ?? null,
             ]);
 
             $id = (int) $this->pdo->lastInsertId();

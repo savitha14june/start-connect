@@ -31,18 +31,34 @@ final class InvestorSignupService
             $errors['name'] = 'Maximal 150 Zeichen erlaubt.';
         }
 
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+        if ($email === '') {
+            $errors['email'] = 'Bitte gib deine E-Mail-Adresse ein.';
         } elseif (mb_strlen($email, 'UTF-8') > 190) {
-            $errors['email'] = 'Maximal 190 Zeichen erlaubt.';
+            $errors['email'] = 'Die E-Mail-Adresse darf höchstens 190 Zeichen lang sein.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.';
         }
 
-        if (strlen($password) < 8) {
+        if (mb_strlen($password) < 8) {
             $errors['password'] = 'Das Passwort muss mindestens 8 Zeichen lang sein.';
+        } elseif (strlen($password) > 72) {
+            $errors['password'] = 'Das Passwort ist zu lang. Bitte verwende ein kürzeres Passwort.';
         }
 
-        if ($password !== $passwordConfirm) {
+        if ($passwordConfirm === '') {
+            $errors['password_confirm'] = 'Bitte wiederhole dein Passwort.';
+        } elseif ($password !== $passwordConfirm) {
             $errors['password_confirm'] = 'Die Passwörter stimmen nicht überein.';
+        }
+
+        if (mb_strlen($telephone) > 50) {
+            $errors['telephone'] = 'Maximal 50 Zeichen erlaubt.';
+        }
+        if (mb_strlen($address) > 255) {
+            $errors['address'] = 'Maximal 255 Zeichen erlaubt.';
+        }
+        if (mb_strlen($profileBio) > 1500) {
+            $errors['profile_bio'] = 'Maximal 1500 Zeichen erlaubt.';
         }
 
         if ($errors !== []) {

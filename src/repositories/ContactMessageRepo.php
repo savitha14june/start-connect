@@ -28,7 +28,7 @@ final class ContactMessageRepo
         $sql = 'INSERT INTO contact_messages (
                     user_id,
                     company_id,
-                    name,
+                    name, first_name, last_name, phone,
                     email,
                     subject,
                     message,
@@ -36,7 +36,7 @@ final class ContactMessageRepo
                 ) VALUES (
                     :user_id,
                     :company_id,
-                    :name,
+                    :name, :first_name, :last_name, :phone,
                     :email,
                     :subject,
                     :message,
@@ -49,6 +49,9 @@ final class ContactMessageRepo
                 'user_id'    => $data['user_id'],
                 'company_id' => $data['company_id'],
                 'name'       => $data['name'],
+                'first_name' => $data['first_name'] ?? null,
+                'last_name'  => $data['last_name'] ?? null,
+                'phone'      => $data['phone'] ?? null,
                 'email'      => $data['email'],
                 'subject'    => $data['subject'],
                 'message'    => $data['message'],

@@ -8,7 +8,6 @@ if (isset($_SESSION['user_id']) && ($_SESSION['user_role'] ?? '') === 'investor'
     exit;
 }
 
-$registrationAvailable = is_file(__DIR__ . '/register.php');
 ?>
 <!doctype html>
 <html lang="de">
@@ -129,14 +128,9 @@ $registrationAvailable = is_file(__DIR__ . '/register.php');
                 <h2 id="registrierung-titel">Dein Einstieg als Investor</h2>
                 <p>Mit einem Konto kannst du Gründerteams kennenlernen und bei Interesse eine Kontaktanfrage stellen.</p>
 
-                <?php if ($registrationAvailable): ?>
-                    <a class="button button-primary" href="register.php">Registrieren <span aria-hidden="true">↗</span></a>
-                <?php else: ?>
-                    <details>
-                        <summary class="button button-primary">Registrieren <span aria-hidden="true">↗</span></summary>
-                        <p>Die Registrierung ist in dieser Projektversion noch nicht verfügbar.</p>
-                    </details>
-                <?php endif; ?>
+                <a class="button button-primary" href="signup-investor.php"<?php if (!$isLoggedIn): ?> data-open-signup aria-haspopup="dialog"<?php endif; ?>>
+                    Registrieren <span aria-hidden="true">↗</span>
+                </a>
             </div>
         </section>
     </main>

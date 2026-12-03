@@ -15,8 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Daten aus dem Formular lesen
-$companyId = (int) ($_POST['company_id'] ?? 0);
-$status = trim($_POST['status'] ?? '');
+$companyId = filter_var($_POST['company_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+$rawStatus = $_POST['status'] ?? '';
+$status = is_string($rawStatus) ? trim($rawStatus) : '';
 
 // Datenbankverbindung laden
 $pdo = require __DIR__ . '/../config/db.php';

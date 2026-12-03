@@ -2,21 +2,29 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/InvestmentPaymentDocument.php';
+require_once __DIR__ . '/StartConnectMailer.php';
 
 final class InvestmentPaymentMailer
 {
-    public static function send(string $recipient, array $payment): bool
+    public static function send(string $recipient, array $payment, bool $confirmation = false): bool
     {
-        $sender = getenv('STARTCONNECT_MAIL_FROM');
-        if (!is_string($sender) || !filter_var($sender, FILTER_VALIDATE_EMAIL)
-            || !filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+        $id = (int) $payment['id'];
+        if ($confirmation && ($payment['status'] ?? '') !== 'approved') {
             return false;
         }
-
-        $id = (int) $payment['id'];
-        $filename = InvestmentPaymentDocument::filename($id);
+        $filename = $confirmation
+            ? "StartConnect-Bestaetigung-SC-$id.pdf"
+            : InvestmentPaymentDocument::filename($id);
+        $subject = $confirmation
+            ? "StartConnect: Investition SC-$id freigegeben"
+            : "StartConnect: Ihre Investitionsanfrage SC-$id";
         $boundary = 'StartConnect-' . bin2hex(random_bytes(16));
-        $message = "Guten Tag,\n\n"
+        $message = $confirmation
+            ? "Guten Tag,\n\nIhre Investition SC-$id wurde freigegeben. "
+                . "Anbei finden Sie Ihre Investitionsbestätigung als PDF. "
+                . "Sie können die Bestätigung auch in Ihrem Investor-Dashboard herunterladen.\n\n"
+                . "Freundliche Grüße\nIhr StartConnect-Team"
+            : "Guten Tag,\n\n"
             . "vielen Dank für Ihre Investitionsanfrage SC-$id. Anbei finden Sie Ihre Zahlungsübersicht als PDF.\n\n"
             . "Sobald das Startup den Zahlungseingang gemeldet und StartConnect die Investition freigegeben hat, "
             . "erscheint sie in Ihrem Investor-Dashboard als bestätigt.\n\n"
@@ -29,13 +37,9 @@ final class InvestmentPaymentMailer
             . "Content-Type: application/pdf; name=\"$filename\"\r\n"
             . "Content-Disposition: attachment; filename=\"$filename\"\r\n"
             . "Content-Transfer-Encoding: base64\r\n\r\n"
-            . chunk_split(base64_encode(InvestmentPaymentDocument::render($payment)))
+            . chunk_split(base64_encode(InvestmentPaymentDocument::render($payment, $confirmation)))
             . "--$boundary--\r\n";
 
-        return @mail($recipient, "StartConnect: Ihre Investitionsanfrage SC-$id", $body, [
-            'From' => $sender,
-            'MIME-Version' => '1.0',
-            'Content-Type' => "multipart/mixed; boundary=\"$boundary\"",
-        ]);
+        return StartConnectMailer::send($recipient, $subject, "multipart/mixed; boundary=\"$boundary\"", $body);
     }
 }

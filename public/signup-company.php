@@ -39,6 +39,7 @@ $fields = [
 
 $form = array_fill_keys(array_keys($fields), '');
 $errors = [];
+$termsAccepted = ($_POST['accept_terms'] ?? null) === '1';
 $formError = '';
 $registered = ($_SESSION['company_signup_success'] ?? false) === true;
 
@@ -57,11 +58,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $formError = 'Das Formular ist abgelaufen. Bitte lade die Seite neu.';
     }
 
+    $input = [];
     foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]) {
         $raw = $_POST[$name] ?? '';
+        $input[$name] = is_string($raw) ? $raw : '';
         $value = is_string($raw) ? trim($raw) : '';
         if ($type !== 'password') {
             $form[$name] = $value;
+        }
+    }
+
+    if (!$termsAccepted) {
+        $errors['accept_terms'] = 'Bitte akzeptiere die AGB, um dich zu registrieren.';
+        if ($formError === '') {
+            $formError = 'Bitte prüfe die markierten Felder.';
         }
     }
 
@@ -71,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $formError = 'Datenbankverbindung nicht verfügbar. Bitte versuche es später erneut.';
         } else {
             $service = new CompanySignupService(new CompanySignupRepo($pdo, $logger));
-            $result = $service->register($_POST, $_FILES);
+            $result = $service->register($input, $_FILES);
 
             if ($result['ok']) {
                 $_SESSION['company_signup_success'] = true;
@@ -127,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 <?php endif; ?>
 
-                <form class="contact-form" method="post" enctype="multipart/form-data" action="signup-company.php#registrierung">
+                <form class="contact-form" method="post" novalidate enctype="multipart/form-data" action="signup-company.php#registrierung">
                     <input type="hidden" name="token" value="<?= h($_SESSION['signup_company_token']) ?>">
 
                     <?php foreach ($fields as $name => [$label, $type, $autocomplete, $maxLength, $required]): ?>
@@ -175,6 +185,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
+
+                    <div class="contact-wide">
+                        <label for="accept-terms">
+                            <input type="checkbox" id="accept-terms" name="accept_terms" value="1" required
+                                <?= $termsAccepted ? 'checked' : '' ?>
+                                <?= isset($errors['accept_terms']) ? 'aria-invalid="true" aria-describedby="accept-terms-error"' : '' ?>>
+                            Ich akzeptiere die Allgemeinen Geschäftsbedingungen (AGB). *
+                        </label>
+                        <p><a href="agb.php" target="_blank" rel="noopener">AGB lesen (öffnet einen neuen Tab)</a></p>
+                        <?php if (isset($errors['accept_terms'])): ?>
+                            <p id="accept-terms-error" class="contact-error"><?= h($errors['accept_terms']) ?></p>
+                        <?php endif; ?>
+                    </div>
 
                     <div class="contact-wide">
                         <button class="button button-dark" type="submit">

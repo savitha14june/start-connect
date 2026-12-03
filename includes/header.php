@@ -2,6 +2,7 @@
 $loggedInUserId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $isLoggedIn = $loggedInUserId !== false;
 $userName = trim((string) ($_SESSION['user_name'] ?? ''));
+$currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
 ?>
 
@@ -14,20 +15,20 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
 
         <nav class="main-nav" aria-label="Hauptnavigation">
             <?php if ($isLoggedIn && $userRole === 'investor'): ?>
-                <a href="dashboard-investoren.php">Dashboard</a>
-                <a href="startups-entdecken.php">Startups entdecken</a>
+                <a href="dashboard-investoren.php"<?= $currentPage === 'dashboard-investoren.php' ? ' aria-current="page"' : '' ?>>Dashboard</a>
+                <a href="startups-entdecken.php"<?= $currentPage === 'startups-entdecken.php' ? ' aria-current="page"' : '' ?>>Startups entdecken</a>
             <?php elseif ($isLoggedIn && $userRole === 'founder'): ?>
-                <a href="dashboard-founder.php">Gründer-Dashboard</a>
+                <a href="dashboard-founder.php"<?= $currentPage === 'dashboard-founder.php' ? ' aria-current="page"' : '' ?>>Gründer-Dashboard</a>
             <?php else: ?>
-                <a href="startups.php">Startups</a>
-                <a href="investoren.php">Investoren</a>
+                <a href="startups.php"<?= $currentPage === 'startups.php' ? ' aria-current="page"' : '' ?>>Startups</a>
+                <a href="investoren.php"<?= $currentPage === 'investoren.php' ? ' aria-current="page"' : '' ?>>Investoren</a>
             <?php endif; ?>
 
-            <a href="ueberuns.php">Über uns</a>
-            <a href="kontakt.php">Kontakt</a>
+            <a href="ueberuns.php"<?= $currentPage === 'ueberuns.php' ? ' aria-current="page"' : '' ?>>Über uns</a>
+            <a href="kontakt.php"<?= $currentPage === 'kontakt.php' ? ' aria-current="page"' : '' ?>>Kontakt</a>
 
             <?php if (!$isLoggedIn): ?>
-                <a class="button button-dark" href="login.php">
+                <a class="button button-dark" href="login.php"<?= $currentPage === 'login.php' ? ' aria-current="page"' : '' ?>>
                     Anmelden
                 </a>
 
@@ -52,7 +53,7 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
                     <?php if ($userName !== ''): ?>
                         <p class="account-menu-name"><?= htmlspecialchars($userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
                     <?php endif; ?>
-                    <a href="edit-profile.php">Profil bearbeiten</a>
+                    <a href="edit-profile.php"<?= $currentPage === 'edit-profile.php' ? ' aria-current="page"' : '' ?>>Profil bearbeiten</a>
                     <a class="account-menu-logout" href="../actions/logout.php">Abmelden</a>
                 </div>
             </details>
@@ -118,19 +119,32 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
             const openButton = document.getElementById('open-signup-modal');
             const closeButton = document.getElementById('close-signup-modal');
 
-            openButton.addEventListener('click', () => {
+            let signupTrigger = openButton;
+            function openDialog(trigger) {
+                signupTrigger = trigger;
                 if (typeof dialog.showModal === 'function') {
                     dialog.showModal();
                 } else {
                     dialog.setAttribute('open', '');
                 }
+            }
+
+            openButton.addEventListener('click', () => openDialog(openButton));
+            document.addEventListener('click', event => {
+                const trigger = event.target.closest('[data-open-signup]');
+                if (trigger) {
+                    event.preventDefault();
+                    openDialog(trigger);
+                }
             });
+            dialog.addEventListener('close', () => signupTrigger.focus());
 
             function closeDialog() {
                 if (typeof dialog.close === 'function') {
                     dialog.close();
                 } else {
                     dialog.removeAttribute('open');
+                    signupTrigger.focus();
                 }
             }
 
