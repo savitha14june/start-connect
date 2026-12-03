@@ -119,9 +119,19 @@ final class InvestmentService
         }
     }
 
-    public function getAllInvestments(): array
-{
-    return $this->repo->findAll();
+/**
+ * Ruft alle Investitionsanfragen ab.
+ * Optional mit Filter nach Firmenname und Investorenname.
+ */
+public function getAllInvestments(
+    string $companySearch = '',
+    string $investorSearch = ''
+): array {
+
+    return $this->repo->findAll(
+        $companySearch,
+        $investorSearch
+    );
 }
 
 

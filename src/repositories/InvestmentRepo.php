@@ -92,30 +92,54 @@ final class InvestmentRepo
     }
 
 
-    /**
-     * Ruft alle Investitionsanfragen ab.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function findAll(): array
-    {
-        $sql = 'SELECT
-                    i.id,
-                    i.company_id,
-                    i.investor_name,
-                    i.investor_email,
-                    i.investment_amount,
-                    i.status,
-                    i.created_at,
-                    c.name AS company_name
-                FROM investments i
-                INNER JOIN companies c ON c.id = i.company_id
-                ORDER BY i.created_at DESC';
 
-        $stmt = $this->pdo->query($sql);
+ /**
+ * Ruft alle Investitionsanfragen ab.
+ * Optional mit Filter nach Firmenname und Investorenname.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+public function findAll(
+    string $companySearch = '',
+    string $investorSearch = ''
+): array {
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $sql = 'SELECT
+                i.id,
+                i.company_id,
+                i.investor_name,
+                i.investor_email,
+                i.investment_amount,
+                i.status,
+                i.created_at,
+                c.name AS company_name
+            FROM investments i
+            INNER JOIN companies c ON c.id = i.company_id
+            WHERE 1 = 1';
+
+    $params = [];
+
+    // Nach Firmenname suchen
+    if ($companySearch !== '') {
+        $sql .= ' AND c.name LIKE :company_name';
+
+        $params['company_name'] = '%' . $companySearch . '%';
     }
+
+    // Nach Investorenname suchen
+    if ($investorSearch !== '') {
+        $sql .= ' AND i.investor_name LIKE :investor_name';
+
+        $params['investor_name'] = '%' . $investorSearch . '%';
+    }
+
+    $sql .= ' ORDER BY i.created_at DESC';
+
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
 
     /**
