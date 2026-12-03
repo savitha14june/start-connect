@@ -39,15 +39,15 @@ final class ContactMessageService
         $subject = mb_substr($subject, 0, 200, 'UTF-8');
 
         $messageBody = trim($form['message'] ?? '');
-        if ($phone !== '') {
-            $messageBody .= "\n\nTelefonnummer: " . $phone;
-        }
 
         try {
             $id = $this->repo->create([
                 'user_id'    => $userId,
                 'company_id' => $companyId,
                 'name'       => $fullName,
+                'first_name' => $firstName,
+                'last_name'  => $lastName,
+                'phone'      => $phone !== '' ? $phone : null,
                 'email'      => $email,
                 'subject'    => $subject,
                 'message'    => $messageBody,
