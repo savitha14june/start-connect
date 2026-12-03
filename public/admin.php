@@ -17,6 +17,11 @@ require_once __DIR__ . '/../src/services/InvestmentService.php';
 // Repositories und Services vorbereiten
 // --------------------------------------------------
 
+$messages = $pdo->query('SELECT * FROM contact_messages ORDER BY created_at DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC);
+$messageNotice = $_SESSION['admin_contact_notice'] ?? null;
+unset($_SESSION['admin_contact_notice']);
+$messageEscape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
 $adminRepo = new AdminRepo($pdo);
 
 $logger = new \App\Logger(__DIR__ . '/../logs/app.log');
@@ -989,14 +994,33 @@ header('Cache-Control: private, no-store');
 
             </div>
 
-            <div class="admin-placeholder">
-
-                <p>
-                    Hier werden die Kontaktanfragen
-                    und deren Bearbeitungsstatus angezeigt.
-                </p>
-
-            </div>
+            <?php if ($messageNotice !== null): ?>
+                <p role="status"><?= $messageEscape($messageNotice) ?></p>
+            <?php endif; ?>
+            <?php if (!$messages): ?>
+                <p>Es liegen keine Kontaktanfragen vor.</p>
+            <?php else: ?>
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead><tr><th>Vorname / Name</th><th>Nachname</th><th>E-Mail</th><th>Telefon</th><th>Nachricht</th><th>Status</th><th>Aktion</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($messages as $message): ?>
+                            <tr>
+                                <td><?= $messageEscape($message['first_name'] ?? $message['name']) ?></td>
+                                <td><?= $messageEscape($message['last_name'] ?? '–') ?></td>
+                                <td><?= $messageEscape($message['email']) ?></td>
+                                <td><?= $messageEscape($message['phone'] ?? '–') ?></td>
+                                <td><strong><?= $messageEscape($message['subject']) ?></strong>
+                                    <div style="white-space: pre-wrap; overflow-wrap: anywhere"><?= $messageEscape($message['message']) ?></div>
+                                </td>
+                                <td><?= $message['status'] === 'resolved' ? 'Beantwortet' : 'Offen' ?></td>
+                                <td><a class="button button-dark" href="admin-contact-reply.php?id=<?= (int) $message['id'] ?>">Antworten</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
 
         </section>
 

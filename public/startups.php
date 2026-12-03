@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
-$registrationAvailable = is_file(__DIR__ . '/register.php');
 ?>
 <!doctype html>
 <html lang="de">
@@ -111,18 +110,9 @@ $registrationAvailable = is_file(__DIR__ . '/register.php');
                 <h2 id="registrierung-titel">Stell dein Startup vor</h2>
                 <p>Registriere dich als Gründer, um dein Startup-Profil anzulegen.</p>
 
-                <?php if ($registrationAvailable): ?>
-                    <a class="button button-primary founder-button" href="register.php">
-                        Registrieren <span aria-hidden="true">↗</span>
-                    </a>
-                <?php else: ?>
-                    <details>
-                        <summary class="button button-primary founder-button">
-                            Registrieren <span aria-hidden="true">↗</span>
-                        </summary>
-                        <p>Die Registrierung wird in dieser Projektversion noch eingerichtet.</p>
-                    </details>
-                <?php endif; ?>
+                <a class="button button-primary founder-button" href="signup-company.php"<?php if (!$isLoggedIn): ?> data-open-signup aria-haspopup="dialog"<?php endif; ?>>
+                    Registrieren <span aria-hidden="true">↗</span>
+                </a>
             </div>
         </section>
     </main>

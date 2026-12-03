@@ -119,19 +119,32 @@ $userRole = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
             const openButton = document.getElementById('open-signup-modal');
             const closeButton = document.getElementById('close-signup-modal');
 
-            openButton.addEventListener('click', () => {
+            let signupTrigger = openButton;
+            function openDialog(trigger) {
+                signupTrigger = trigger;
                 if (typeof dialog.showModal === 'function') {
                     dialog.showModal();
                 } else {
                     dialog.setAttribute('open', '');
                 }
+            }
+
+            openButton.addEventListener('click', () => openDialog(openButton));
+            document.addEventListener('click', event => {
+                const trigger = event.target.closest('[data-open-signup]');
+                if (trigger) {
+                    event.preventDefault();
+                    openDialog(trigger);
+                }
             });
+            dialog.addEventListener('close', () => signupTrigger.focus());
 
             function closeDialog() {
                 if (typeof dialog.close === 'function') {
                     dialog.close();
                 } else {
                     dialog.removeAttribute('open');
+                    signupTrigger.focus();
                 }
             }
 

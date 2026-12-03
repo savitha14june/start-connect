@@ -189,45 +189,24 @@ try {
                     <div class="idash-stat"><dt>Ausstehende Anträge</dt><dd><?= dashboardEuro($summary['pending_total']) ?></dd></div>
                 </dl>
 
-                <?php
-                $paymentOverviews = array_filter($paymentRequests, static fn(array $request): bool => !$request['legacy']);
-                $confirmations = array_filter($paymentRequests, static fn(array $request): bool => $request['status'] === 'approved');
-                ?>
-                <div class="idash-document-grid">
-                    <section class="idash-section idash-panel" aria-labelledby="payments-title">
+                <?php if ($paymentRequests): ?>
+                    <section class="idash-section" aria-labelledby="payments-title">
                         <h2 id="payments-title">Zahlungsübersichten</h2>
-                        <?php if ($paymentOverviews): ?>
-                            <ul>
-                                <?php foreach ($paymentOverviews as $request): ?>
-                                    <li>
-                                        <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?> ·
-                                        <?= $e($request['status'] === 'pending'
-                                            ? ($request['payment_received_at'] ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
-                                            : $statusLabels[$request['status']]) ?>
-                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>" aria-label="Zahlungsübersicht für <?= $e($request['payment_company']) ?>, Antrag SC-<?= (int) $request['id'] ?> (PDF)">Zahlungsübersicht (PDF)</a>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php else: ?>
-                            <p>Hier erscheinen deine Zahlungsübersichten.</p>
-                        <?php endif; ?>
-                    </section>
-                    <section class="idash-section idash-panel" aria-labelledby="confirmations-title">
-                        <h2 id="confirmations-title">Bestätigte Investitionen</h2>
-                        <?php if ($confirmations): ?>
-                            <ul>
-                                <?php foreach ($confirmations as $request): ?>
-                                    <li>
-                                        <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?>
-                                        <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>&amp;document=confirmation" aria-label="Investitionsbestätigung für <?= $e($request['payment_company']) ?>, Antrag SC-<?= (int) $request['id'] ?> (PDF)">Bestätigung (PDF)</a>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php else: ?>
-                            <p>Nach der Admin-Freigabe findest du hier deine Bestätigung.</p>
-                        <?php endif; ?>
-                    </section>
-                </div>
+                        <ul>
+                <?php foreach ($paymentRequests as $request): ?>
+                       <li>
+                       <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?> ·
+                       <?= $e(($request['status'] ?? '') === 'pending'
+                      ? (!empty($request['payment_received_at']) ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
+                      : ($statusLabels[$request['status'] ?? ''] ?? 'Status unbekannt')) ?>
+                      <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">
+                      <?= $request['legacy'] ? 'Investitionsbestätigung (PDF)' : 'PDF herunterladen' ?>
+                      </a>
+                      </li>
+                 <?php endforeach; ?>
+                 </ul>
+                </section>
+                <?php endif; ?>
 
                 <section class="idash-section" id="portfolio" aria-labelledby="portfolio-title">
                     <h2 id="portfolio-title">Meine Investitionen</h2>

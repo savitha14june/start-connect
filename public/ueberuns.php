@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';
+$contactPage = 'ueberuns.php';
+require __DIR__ . '/../includes/contact-handler.php';
 ?>
 
 
@@ -116,6 +118,7 @@ require_once __DIR__ . '/../includes/session.php';
                 </div>
             </div>
         </section>
+        <?php require __DIR__ . '/../includes/contact-form.php'; ?>
     </main>
 
     <?php require __DIR__ . '/../includes/footer.html'; ?>
