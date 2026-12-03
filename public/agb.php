@@ -29,6 +29,12 @@ require_once __DIR__ . '/../includes/session.php';
         </nav>
 
         <div class="agb-grid">
+            <section id="plattformnutzung" class="agb-card agb-wide" aria-labelledby="agb-plattformnutzung">
+                <h2 id="agb-plattformnutzung">Abwicklung über StartConnect</h2>
+                <p>Wir bitten Investorinnen und Investoren sowie Startup-Teams, Investitionen, die über StartConnect angebahnt wurden, über den auf der Plattform vorgesehenen Ablauf abzuwickeln. Verwenden Sie für Überweisungen die Zahlungsinformationen zum jeweiligen Antrag.</p>
+                <p>Bei einer Umgehung dieses Ablaufs behält sich StartConnect vor, den Vorgang zu prüfen und bestehende vertragliche Ansprüche im rechtlich zulässigen Umfang geltend zu machen.</p>
+            </section>
+
             <section id="startups" class="agb-card" aria-labelledby="agb-startups">
                 <h2 id="agb-startups">Für Startups</h2>
                 <p class="agb-rate">2 % Unternehmensanteile</p>
