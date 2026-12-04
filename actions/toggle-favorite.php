@@ -25,6 +25,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !$isInvestor) {
     exit;
 }
 
+$returnUrl = match ($_POST['return_to'] ?? '') {
+    'directory' => '../public/startups-entdecken.php#startups',
+    'favorites' => '../public/dashboard-investoren.php#merkliste',
+    default => '../public/dashboard-investoren.php#entdecken',
+};
+
 $companyId = filter_var($_POST['company_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($companyId === false) {
     if ($wantsJson) {
@@ -33,7 +39,7 @@ if ($companyId === false) {
         echo json_encode(['ok' => false, 'message' => 'Ungültige Startup-ID.']);
         exit;
     }
-    header('Location: ../public/dashboard-investoren.php#entdecken', true, 303);
+    header('Location: ' . $returnUrl, true, 303);
     exit;
 }
 
@@ -42,7 +48,7 @@ $pdo = require __DIR__ . '/../config/db.php';
 
 $repo = new FavoriteCompanyRepo($pdo, $logger);
 $service = new FavoriteCompanyService($pdo, $repo, $logger);
-$result = $service->toggleFavorite((int) $investorId, (int) $companyId);
+$result = $service->toggleFavorite((int) $investorId, (int) $companyId, ($_POST['remove'] ?? '') === '1');
 
 if ($wantsJson) {
     http_response_code($result['ok'] ? 200 : 400);
@@ -51,5 +57,5 @@ if ($wantsJson) {
     exit;
 }
 
-header('Location: ../public/dashboard-investoren.php#entdecken', true, 303);
+header('Location: ' . $returnUrl, true, 303);
 exit;

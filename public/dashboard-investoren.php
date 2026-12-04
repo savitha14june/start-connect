@@ -43,6 +43,11 @@ $status = $_GET['status'] ?? '';
 $status = is_string($status) ? $status : '';
 
 $statusLabels = ['approved' => 'Bestätigt', 'pending' => 'Ausstehend', 'rejected' => 'Abgelehnt'];
+$documentFilters = [];
+foreach (['confirmations', 'payments'] as $groupKey) {
+    $query = $_GET[$groupKey] ?? '';
+    $documentFilters[$groupKey] = is_string($query) && strlen($query) <= 400 ? trim($query) : '';
+}
 $paymentRequests = [];
 $projects = $favorites = $recommendations = $categories = [];
 $summary = ['approved_total' => '0', 'pending_total' => '0', 'approved_count' => 0];
@@ -52,7 +57,7 @@ try {
     $pdo = require __DIR__ . '/../config/db.php';
 
     $payments = $pdo->prepare('SELECT i.id, COALESCE(i.payment_company, c.name) AS payment_company,
-               i.status, i.payment_received_at, i.payment_iban IS NULL AS legacy
+               i.investment_amount, i.status, i.payment_received_at, i.payment_iban IS NULL AS legacy
         FROM investments i JOIN companies c ON c.id = i.company_id
         WHERE i.investor_user_id = ? AND (i.payment_iban IS NOT NULL OR i.status = \'approved\')
         ORDER BY i.id DESC');
@@ -116,13 +121,8 @@ try {
         FROM favorite_companies f
         JOIN companies c ON c.id = f.company_id
         WHERE f.user_id = :favorite_user AND c.status = 'approved'
-          AND NOT EXISTS (
-            SELECT 1 FROM investments i
-            WHERE i.company_id = c.id AND i.investor_user_id = :investment_user
-              AND i.status IN ('pending', 'approved')
-          )
         ORDER BY f.created_at DESC, c.id DESC
-        SQL, ['favorite_user' => $investorId, 'investment_user' => $investorId])->fetchAll(PDO::FETCH_ASSOC);
+        SQL, ['favorite_user' => $investorId])->fetchAll(PDO::FETCH_ASSOC);
 
     $recommendations = dashboardQuery($pdo, <<<'SQL'
         SELECT c.id, c.name, c.tagline, c.category, c.cover_path, c.logo_path,
@@ -189,30 +189,119 @@ try {
                     <div class="idash-stat"><dt>Ausstehende Anträge</dt><dd><?= dashboardEuro($summary['pending_total']) ?></dd></div>
                 </dl>
 
-                <?php if ($paymentRequests): ?>
-                    <section class="idash-section" aria-labelledby="payments-title">
-                        <h2 id="payments-title">Zahlungsübersichten</h2>
-                        <ul>
-                <?php foreach ($paymentRequests as $request): ?>
-                       <li>
-                       <?= $e($request['payment_company']) ?> · SC-<?= (int) $request['id'] ?> ·
-                       <?= $e(($request['status'] ?? '') === 'pending'
-                      ? (!empty($request['payment_received_at']) ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
-                      : ($statusLabels[$request['status'] ?? ''] ?? 'Status unbekannt')) ?>
-                      <a href="investment-pdf.php?id=<?= (int) $request['id'] ?>">
-                      <?= $request['legacy'] ? 'Investitionsbestätigung (PDF)' : 'PDF herunterladen' ?>
-                      </a>
-                      </li>
-                 <?php endforeach; ?>
-                 </ul>
-                </section>
-                <?php endif; ?>
+                <?php
+                $documentGroups = [
+                    'confirmations' => [
+                        'title' => 'Bestätigte Investitionen',
+                        'rows' => [],
+                        'empty' => 'Nach der Admin-Freigabe findest du hier deine Bestätigung.',
+                    ],
+                    'payments' => [
+                        'title' => 'Zahlungsübersichten',
+                        'rows' => [],
+                        'empty' => 'Hier erscheinen deine Zahlungsübersichten.',
+                    ],
+                ];
+
+                foreach ($paymentRequests as $request) {
+                    if (($request['status'] ?? '') === 'approved') {
+                        $documentGroups['confirmations']['rows'][] = $request;
+                    }
+
+                    if (!$request['legacy']) {
+                        $documentGroups['payments']['rows'][] = $request;
+                    }
+                }
+
+                $portfolioFilters = ['suche' => $search, 'branche' => $category, 'status' => $status];
+                ?>
+                <div class="idash-documents" id="dokumente">
+                    <?php foreach ($documentGroups as $groupKey => $group): ?>
+                        <?php
+                        $documentSearch = $documentFilters[$groupKey];
+                        $otherGroup = $groupKey === 'confirmations' ? 'payments' : 'confirmations';
+                        $preservedFilters = $portfolioFilters + [$otherGroup => $documentFilters[$otherGroup]];
+                        $rows = array_filter($group['rows'], static function (array $request) use ($documentSearch): bool {
+                            $id = (string) $request['id'];
+
+                            return $documentSearch === ''
+                                || mb_stripos($request['payment_company'], $documentSearch, 0, 'UTF-8') !== false
+                                || strcasecmp('SC-' . $id, $documentSearch) === 0
+                                || $id === $documentSearch;
+                        });
+                        ?>
+                        <section class="idash-section idash-document-section" id="<?= $e($groupKey) ?>" aria-labelledby="<?= $e($groupKey) ?>-title">
+                            <h2 id="<?= $e($groupKey) ?>-title"><?= $e($group['title']) ?></h2>
+                            <div class="idash-panel idash-document-panel">
+                                <form class="idash-filter idash-document-filter" method="get" action="dashboard-investoren.php#<?= $e($groupKey) ?>">
+                                    <?php foreach ($preservedFilters as $name => $value): ?>
+                                        <input type="hidden" name="<?= $e($name) ?>" value="<?= $e($value) ?>">
+                                    <?php endforeach; ?>
+                                    <label for="<?= $e($groupKey) ?>-search">Startup oder Rechnungsnummer
+                                        <input id="<?= $e($groupKey) ?>-search" type="search" name="<?= $e($groupKey) ?>"
+                                               value="<?= $e($documentSearch) ?>" maxlength="100" placeholder="z. B. FrachtFenster oder SC-1035">
+                                    </label>
+                                    <button class="button button-dark" type="submit">Filtern</button>
+                                    <?php if ($documentSearch !== ''): ?>
+                                        <a href="?<?= $e(http_build_query($preservedFilters)) ?>#<?= $e($groupKey) ?>">Filter zurücksetzen</a>
+                                    <?php endif; ?>
+                                </form>
+                                <?php if (!$rows): ?>
+                                    <p><?= $e($documentSearch === '' ? $group['empty'] : 'Keine passenden Dokumente gefunden.') ?></p>
+                                <?php else: ?>
+                                    <div class="idash-table-wrap" tabindex="0" role="region" aria-labelledby="<?= $e($groupKey) ?>-title">
+                                        <table class="idash-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Startup</th>
+                                                    <th scope="col">Rechnungsnummer</th>
+                                                    <th scope="col">Anlagebetrag</th>
+                                                    <th scope="col">Status</th>
+                                                    <th scope="col">Dokument</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($rows as $request): ?>
+                                                    <?php
+                                                    $id = (int) $request['id'];
+                                                    $requestStatus = $request['status'] ?? '';
+                                                    $label = $requestStatus === 'pending'
+                                                        ? (!empty($request['payment_received_at']) ? 'Zahlung erhalten · Freigabe offen' : 'Zahlungseingang offen')
+                                                        : ($statusLabels[$requestStatus] ?? 'Status unbekannt');
+                                                    $pdfLabel = $groupKey === 'confirmations'
+                                                        ? 'Investitionsbestätigung'
+                                                        : 'Zahlungsübersicht';
+                                                    ?>
+                                                    <tr>
+                                                        <th scope="row"><?= $e($request['payment_company']) ?></th>
+                                                        <td>SC-<?= $id ?></td>
+                                                        <td><?= dashboardEuro($request['investment_amount']) ?></td>
+                                                        <td><?= $e($label) ?></td>
+                                                        <td>
+                                                            <a href="investment-pdf.php?id=<?= $id ?><?= $groupKey === 'confirmations' ? '&amp;document=confirmation' : '' ?>"
+                                                               aria-label="<?= $e($pdfLabel . ' für ' . $request['payment_company'] . ', SC-' . $id . ' (PDF)') ?>">
+                                                                PDF öffnen
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </section>
+                    <?php endforeach; ?>
+                </div>
 
                 <section class="idash-section" id="portfolio" aria-labelledby="portfolio-title">
                     <h2 id="portfolio-title">Meine Investitionen</h2>
                     <p>Die Beträge sind pro Startup zusammengefasst. Die Kennzahlen oben zeigen dein gesamtes Portfolio.</p>
                     <div class="idash-panel">
                         <form class="idash-filter" method="get" action="dashboard-investoren.php#portfolio">
+                            <?php foreach ($documentFilters as $name => $value): ?>
+                                <input type="hidden" name="<?= $e($name) ?>" value="<?= $e($value) ?>">
+                            <?php endforeach; ?>
                             <label>Startup suchen
                                 <input type="search" name="suche" value="<?= $e($search) ?>" maxlength="100" placeholder="Name eingeben">
                             </label>
@@ -272,10 +361,10 @@ try {
                 </section>
 
                 <?php foreach ([
-                    ['section' => 'merkliste', 'title' => 'Meine Merkliste', 'description' => 'Gespeicherte Startups ohne bestätigte Investition oder offenen Antrag.', 'items' => $favorites, 'empty' => 'Hier erscheinen die passenden Startups, die du gespeichert hast.'],
+                    ['section' => 'merkliste', 'title' => 'Meine Merkliste', 'description' => 'Hier findest du deine gespeicherten Startups.', 'items' => $favorites, 'empty' => 'Hier erscheinen die passenden Startups, die du gespeichert hast.'],
                     ['section' => 'entdecken', 'title' => 'Neue Startups entdecken', 'description' => 'Profile aus deinen bisherigen Branchen stehen zuerst. Innerhalb der Gruppen erscheinen neuere Profile zuerst.', 'items' => $recommendations, 'empty' => 'Aktuell gibt es keine weiteren passenden Profile.'],
                 ] as $group): ?>
-                    <section class="idash-section" aria-labelledby="<?= $e($group['section']) ?>-title">
+                    <section class="idash-section" id="<?= $e($group['section']) ?>" aria-labelledby="<?= $e($group['section']) ?>-title">
                         <h2 id="<?= $e($group['section']) ?>-title"><?= $e($group['title']) ?></h2>
                         <p><?= $e($group['description']) ?></p>
                         <?php if ($group['items'] === []): ?>
@@ -320,10 +409,20 @@ try {
                                                 type="submit"
                                                 class="heart-btn"
                                                 aria-pressed="false"
-                                                aria-label="<?= $e($company['name']) ?> auf Merkliste setzen"
-                                                title="Zur Merkliste hinzufügen"
+                                                aria-label="<?= $e($company['name']) ?> in der Merkliste"
                                             >
                                                 <span class="heart-icon" aria-hidden="true">♡</span>
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form method="post" action="../actions/toggle-favorite.php" class="favorite-toggle-form">
+                                            <input type="hidden" name="company_id" value="<?= (int) $company['id'] ?>">
+                                            <input type="hidden" name="remove" value="1">
+                                            <input type="hidden" name="return_to" value="favorites">
+                                            <button type="submit" class="heart-btn is-favorited favorite-remove-btn"
+                                                    aria-label="<?= $e($company['name']) ?> aus der Merkliste entfernen"
+                                                    title="Aus Merkliste entfernen">
+                                                <span aria-hidden="true">♥</span>
                                             </button>
                                         </form>
                                     <?php endif; ?>
@@ -343,35 +442,7 @@ try {
         </div>
     </main>
     <?php require __DIR__ . '/../includes/footer.html'; ?>
-    <script>
-(() => {
-    document.querySelectorAll('.favorite-toggle-form').forEach((form) => {
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const button = form.querySelector('.heart-btn');
-            const icon = form.querySelector('.heart-icon');
-            if (!button || !icon) return;
-
-            button.disabled = true;
-            try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/json' },
-                    body: new FormData(form),
-                });
-                const data = await response.json();
-                if (data.ok) {
-                    const isFav = Boolean(data.favorited);
-                    button.setAttribute('aria-pressed', String(isFav));
-                    button.classList.toggle('is-favorited', isFav);
-                    icon.textContent = isFav ? '♥' : '♡';
-                }
-            } finally {
-                button.disabled = false;
-            }
-        });
-    });
-})();
-</script>
+    <p id="favorite-feedback" class="visually-hidden" role="status"></p>
+    <script src="favorite-toggle.js" defer></script>
 </body>
 </html>
