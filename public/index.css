@@ -1683,6 +1683,11 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
     transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 
+.startup-card .directory-favorite {
+    flex: none;
+    margin: 0 0 0 auto;
+}
+
 .heart-btn:hover {
     border-color: #295542;
     background: var(--canvas);
@@ -2679,25 +2684,40 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 }
 
 /* Dokumente im Investor-Dashboard */
-.idash-document-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-block: 1.5rem;
+.idash-document-section {
+    scroll-margin-top: 6rem;
 }
 
-.idash-document-grid > .idash-section {
-    margin: 0;
-    min-width: 0;
+.idash-document-section > h2 {
+    margin-bottom: 1rem;
 }
 
-.idash-document-grid li + li {
-    margin-top: .6rem;
+.idash-filter.idash-document-filter {
+    grid-template-columns: minmax(0, 29rem) auto auto;
+    justify-content: start;
+}
+
+.idash-document-filter > a {
+    align-self: center;
+}
+
+.idash-document-panel .idash-table thead {
+    background: var(--surface);
+}
+
+.idash-document-panel .idash-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.idash-document-panel .idash-table td:last-child a {
+    white-space: nowrap;
+    text-underline-offset: .2em;
 }
 
 @media (max-width: 48rem) {
-    .idash-document-grid {
+    .idash-filter.idash-document-filter {
         grid-template-columns: minmax(0, 1fr);
+        justify-content: stretch;
     }
 }
 
@@ -2709,5 +2729,167 @@ details p { color: var(--muted); font-size: .9rem; padding-top: .5rem; }
 
     *, *::before, *::after {
         transition: none;
+    }
+}
+
+/* Responsive Layouts für Navigation, Seiteninhalte und Verwaltungsbereiche */
+@media (max-width: 64rem) {
+    .site-header:not(.site-header-signed-in) .header-inner {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .65rem 1rem;
+        padding-block: .75rem;
+    }
+
+    .site-header .main-nav {
+        justify-content: center;
+        gap: .35rem .7rem;
+    }
+
+    .startup-grid,
+    .idash-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .idash-section,
+    .idash-panel,
+    .idash-card,
+    .idash-filter label,
+    .admin-table-wrapper,
+    .contact-field {
+        min-width: 0;
+    }
+
+    .idash-table-wrap,
+    .admin-table-wrapper {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 48rem) {
+    .hero-photo-banner {
+        min-height: 0;
+        padding-block: clamp(2.5rem, 8vw, 4rem);
+    }
+
+    .hero-photo-banner h1 {
+        font-size: clamp(2rem, 7vw, 3.5rem);
+    }
+
+    .hero-photo-banner h1,
+    .legal-page h1,
+    .idash-section h2,
+    .startup-card h3,
+    .idash-card h3 {
+        overflow-wrap: anywhere;
+    }
+
+    .contact-form input:not([type="checkbox"]):not([type="radio"]),
+    .contact-form select,
+    .contact-form textarea,
+    .login-form input:not([type="checkbox"]):not([type="radio"]),
+    .login-form select,
+    .login-form textarea,
+    .idash-filter input,
+    .idash-filter select {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 1rem;
+    }
+
+    .contact-form input[type="file"] {
+        width: 100%;
+    }
+
+    .admin-filter-form input,
+    .admin-filter-form select {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .idash-document-panel .idash-table th,
+    .idash-document-panel .idash-table td {
+        padding: .7rem .55rem;
+    }
+}
+
+@media (max-width: 38rem) {
+    .site-header:not(.site-header-signed-in) .header-inner {
+        align-items: center;
+    }
+
+    .site-header .main-nav {
+        max-width: 100%;
+        gap: .35rem .55rem;
+    }
+
+    .site-header .main-nav > a:not(.button) {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding-inline: .4rem;
+    }
+
+    .site-header .account-menu-toggle {
+        gap: .45rem;
+        font-size: 1rem;
+    }
+
+    .site-header .account-menu-icon {
+        width: 1.3rem;
+    }
+
+    .startup-grid,
+    .idash-cards,
+    .contact-form,
+    .contact-grid,
+    .profile-card-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .button {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .hero-actions,
+    .hero-photo-banner .hero-actions,
+    .signup-modal-actions,
+    .edit-profile-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .65rem;
+    }
+
+    .hero-actions {
+        width: min(100%, 22rem);
+        margin-inline: auto;
+    }
+
+    .idash-filter .button,
+    .admin-filter-form .admin-filter-button {
+        width: 100%;
+    }
+
+    .signup-modal-card {
+        padding: 1.25rem;
+        padding-top: 2.75rem;
+    }
+
+    .site-footer .footer-inner {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .footer-social {
+        justify-content: center;
+    }
+
+    .agb-breakdown > div {
+        flex-wrap: wrap;
+        gap: .25rem .75rem;
     }
 }

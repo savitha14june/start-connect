@@ -17,7 +17,7 @@ final class FavoriteCompanyService
     /**
      * @return array{ok: bool, favorited: bool, message: string}
      */
-    public function toggleFavorite(int $userId, int $companyId): array
+    public function toggleFavorite(int $userId, int $companyId, bool $removeOnly = false): array
     {
         if ($userId <= 0 || $companyId <= 0) {
             return [
@@ -28,6 +28,11 @@ final class FavoriteCompanyService
         }
 
         try {
+            if ($removeOnly) {
+                $this->repo->remove($userId, $companyId);
+                return ['ok' => true, 'favorited' => false, 'message' => 'Aus der Merkliste entfernt.'];
+            }
+
             $companyStmt = $this->pdo->prepare(
                 "SELECT id FROM companies WHERE id = :id AND status = 'approved' LIMIT 1"
             );

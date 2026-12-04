@@ -10,6 +10,12 @@ require_once __DIR__ . '/../src/services/StartupService.php';
 use App\Logger;
 
 $showDirectory = defined('STARTCONNECT_DIRECTORY');
+$directoryInvestorId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1],
+]);
+$canSaveStartups = $showDirectory && $directoryInvestorId !== false
+    && ($_SESSION['user_role'] ?? '') === 'investor';
+$savedStartupIds = [];
 
 if ($showDirectory) {
     $logger = new Logger(__DIR__ . '/../logs/app.log');
@@ -50,6 +56,12 @@ if ($showDirectory) {
         $budgetRange['min'] ?? null,
         $budgetRange['max'] ?? null
     );
+
+    if ($canSaveStartups) {
+        $favorites = $pdo->prepare('SELECT company_id FROM favorite_companies WHERE user_id = ?');
+        $favorites->execute([$directoryInvestorId]);
+        $savedStartupIds = array_fill_keys($favorites->fetchAll(PDO::FETCH_COLUMN), true);
+    }
 }
 
 
@@ -221,6 +233,19 @@ function escape(?string $value): string
                         <div class="card-top">
                             <span class="industry"><?= escape($company['category']) ?></span>
                             <span class="location"><?= escape($company['address']) ?></span>
+                            <?php if ($canSaveStartups): ?>
+                                <?php $isSaved = isset($savedStartupIds[$company['id']]); ?>
+                                <form method="post" action="../actions/toggle-favorite.php"
+                                      class="favorite-toggle-form directory-favorite">
+                                    <input type="hidden" name="company_id" value="<?= escape($company['id']) ?>">
+                                    <input type="hidden" name="return_to" value="directory">
+                                    <button type="submit" class="heart-btn<?= $isSaved ? ' is-favorited' : '' ?>"
+                                            aria-pressed="<?= $isSaved ? 'true' : 'false' ?>"
+                                            aria-label="<?= escape($company['name']) ?> in der Merkliste">
+                                        <span class="heart-icon" aria-hidden="true"><?= $isSaved ? '♥' : '♡' ?></span>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
                         </div>
 
                         <h3>
@@ -314,13 +339,17 @@ function escape(?string $value): string
     <script>
     document.querySelectorAll('.startup-card-clickable[data-href]').forEach((card) => {
         card.addEventListener('click', (event) => {
-            if (event.target.closest('a, summary, details, button')) {
+            if (event.target.closest('a, summary, details, button, .favorite-toggle-form')) {
                 return;
             }
             window.location.href = card.dataset.href;
         });
     });
     </script>
+    <?php if ($canSaveStartups): ?>
+        <p id="favorite-feedback" class="visually-hidden" role="status"></p>
+        <script src="favorite-toggle.js" defer></script>
+    <?php endif; ?>
     <script src="funding-live.js" defer></script>
 </body>
 </html>
