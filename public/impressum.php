@@ -34,7 +34,7 @@ require_once __DIR__ . '/../includes/session.php';
                 <h2 id="kontakt">Kontakt</h2>
                 <p>
                     E-Mail:
-                    <a href="mailto:startconnect@gmx.de">startconnect@gmx.de</a><br>
+                    <a href="mailto:start.connect@gmx.de">start.connect@gmx.de</a><br>
                     Telefon:
                     <a href="tel:+491571234567">+49 157 1234567</a>
                 </p>
