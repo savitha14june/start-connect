@@ -32,7 +32,7 @@ require_once __DIR__ . '/../includes/session.php';
                     Bismarckstraße 2<br>
                     30173 Hannover<br>
                     E-Mail:
-                    <a href="mailto:startconnect@gmx.de">startconnect@gmx.de</a>
+                    <a href="mailto:start.connect@gmx.de">start.connect@gmx.de</a>
                 </p>
             </section>
 
@@ -93,7 +93,7 @@ require_once __DIR__ . '/../includes/session.php';
                 <h2 id="rechte">Deine Rechte</h2>
                 <p>
                     Du kannst dich bei Fragen zu deinen Daten an
-                    <a href="mailto:startconnect@gmx.de">startconnect@gmx.de</a>
+                    <a href="mailto:start.connect@gmx.de">start.connect@gmx.de</a>
                     wenden. Dazu gehören Anfragen zur Auskunft, Berichtigung
                     oder Löschung deiner Daten. Du kannst dich auch bei einer
                     zuständigen Datenschutzaufsichtsbehörde beschweren.
