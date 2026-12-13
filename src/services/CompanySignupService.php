@@ -1,4 +1,5 @@
 <?php
+// Prüft Registrierungsdaten und Bilder vor dem Anlegen des Gründerkontos.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/CompanySignupRepo.php';
@@ -213,6 +214,7 @@ final class CompanySignupService
     }
 
     /** @return array{mime: string, data: string} */
+    // Liest und prüft das hochgeladene Bild.
     private function readImage(mixed $file): array
     {
         if (!is_array($file) || ($file['error'] ?? null) !== UPLOAD_ERR_OK) {
@@ -269,6 +271,7 @@ final class CompanySignupService
     /**
      * @param array<string, string> $errors
      */
+    // Wandelt eine Betragseingabe in ein einheitliches Zahlenformat um.
     private function parseDecimal(string $raw, string $field, array &$errors): ?string
     {
         if ($raw === '') {

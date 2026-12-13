@@ -1,4 +1,5 @@
 <?php
+// Registrierung für Gründerkonten und ihre Startup-Profile.
 declare(strict_types=1);
 
 session_start();

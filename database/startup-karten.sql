@@ -1,3 +1,4 @@
+-- Daten für die Darstellung der Startup-Karten.
 -- In phpMyAdmin in die lokale Datenbank startupconnect_db importieren.
 USE startupconnect_db;
 SET NAMES utf8mb4;

@@ -1,3 +1,4 @@
+-- Ergänzt Felder für Zahlungsdaten zu Investitionen.
 ALTER TABLE investments
     ADD COLUMN payment_company VARCHAR(255) NULL,
     ADD COLUMN payment_company_address VARCHAR(255) NULL,

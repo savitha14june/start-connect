@@ -1,8 +1,10 @@
 <?php
+// Investorenbereich für Favoriten, Anfragen und PDF-Dokumente.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';
 
+// Nur angemeldete Investoren dürfen diese Seite öffnen.
 $investorId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($investorId === false) {
     header('Location: login.php', true, 302);
@@ -35,6 +37,7 @@ function dashboardQuery(PDO $pdo, string $sql, array $params): PDOStatement
 }
 
 $e = 'dashboardEscape';
+// Liest die Filter für die Übersicht der Investitionen.
 $search = $_GET['suche'] ?? '';
 $search = is_string($search) && strlen($search) <= 400 ? trim($search) : '';
 $category = $_GET['branche'] ?? '';
@@ -56,6 +59,7 @@ $loadError = false;
 try {
     $pdo = require __DIR__ . '/../config/db.php';
 
+    // Lädt die Anträge des Kontos für die beiden PDF-Listen.
     $payments = $pdo->prepare('SELECT i.id, COALESCE(i.payment_company, c.name) AS payment_company,
                i.investment_amount, i.status, i.payment_received_at, i.payment_iban IS NULL AS legacy
         FROM investments i JOIN companies c ON c.id = i.company_id
@@ -84,6 +88,7 @@ try {
     $category = in_array($category, $categories, true) ? $category : '';
     $status = isset($statusLabels[$status]) ? $status : '';
 
+    // Begrenzt die Übersicht auf das eigene Konto und die gewählten Filter.
     $conditions = ['i.investor_user_id = :investor'];
     $params = ['investor' => $investorId];
     if ($search !== '') {
@@ -114,6 +119,7 @@ try {
     $sql .= ' ORDER BY latest DESC, c.id DESC';
     $projects = dashboardQuery($pdo, $sql, $params)->fetchAll(PDO::FETCH_ASSOC);
 
+    // Lädt die gespeicherten Startup-Profile des Investors.
     $favorites = dashboardQuery($pdo, <<<'SQL'
         SELECT c.id, c.name, c.tagline, c.category, c.cover_path, c.logo_path,
             EXISTS (SELECT 1 FROM company_images ci WHERE ci.company_id = c.id AND ci.kind = 'cover') AS has_cover,
@@ -190,6 +196,7 @@ try {
                 </dl>
 
                 <?php
+                // Teilt die Anträge in Zahlungsübersichten und Bestätigungen auf.
                 $documentGroups = [
                     'confirmations' => [
                         'title' => 'Bestätigte Investitionen',

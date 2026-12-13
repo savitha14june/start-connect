@@ -1,4 +1,5 @@
 <?php
+// Datenbankzugriffe für Investitionsanfragen und ihren Status.
 
 declare(strict_types=1);
 

@@ -1,4 +1,5 @@
 <?php
+// Verarbeitet Investitionsanfragen und Statusänderungen.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/InvestmentRepo.php';
@@ -14,6 +15,7 @@ final class InvestmentService
      * @param array<string, mixed> $company
      * @return array{ok: bool, errors: array<string, string>, formError: string, investmentId: ?int}
      */
+    // Prüft den Antrag und bereitet die Daten für die Zahlung vor.
     public function submitInvestment(
         array $input,
         array $company,
@@ -137,6 +139,7 @@ public function getAllInvestments(
 }
 
 
+// Verarbeitet einen neuen Bearbeitungsstatus.
 public function updateInvestmentStatus(
     int $investmentId,
     string $newStatus

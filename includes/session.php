@@ -1,4 +1,5 @@
 <?php
+// Gemeinsame Sitzungsverwaltung für angemeldete Konten.
 
 declare(strict_types=1);
 

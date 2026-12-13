@@ -1,3 +1,4 @@
+-- Beispieldaten für die Startup-Profile.
 -- StartConnect: 30 fiktive Profile für die lokale Entwicklungsdatenbank.
 -- Vorhandene Profile werden weder überschrieben noch gelöscht.
 USE startupconnect_db;

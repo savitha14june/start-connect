@@ -1,4 +1,5 @@
 <?php
+// Download des Begrüßungs-PDFs für Gründer.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';

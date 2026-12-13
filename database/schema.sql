@@ -1,0 +1,1 @@
+-- SQL-Anweisungen zum Aufbau der Datenbankstruktur.

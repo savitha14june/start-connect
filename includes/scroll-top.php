@@ -1,4 +1,4 @@
-<button id="scrollTopBtn" onclick="scrollToTop()"
+<?php /* Schaltfläche zum Zurückspringen an den Seitenanfang. */ ?><button id="scrollTopBtn" onclick="scrollToTop()"
     style="
         display: none;
         position: fixed;

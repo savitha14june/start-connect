@@ -1,4 +1,5 @@
 <?php
+// Hilfsskript zum Importieren der Startup-Bilder.
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {

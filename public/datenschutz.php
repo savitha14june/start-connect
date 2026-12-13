@@ -1,4 +1,5 @@
 <?php
+// Öffentliche Seite mit den Datenschutzhinweisen.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';

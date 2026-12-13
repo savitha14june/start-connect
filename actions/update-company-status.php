@@ -1,4 +1,5 @@
 <?php
+// Änderung des Profilstatus durch den Admin.
 declare(strict_types=1);
 
 // Admin-Zugriff überprüfen

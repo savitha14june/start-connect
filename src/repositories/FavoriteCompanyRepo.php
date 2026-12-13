@@ -1,4 +1,5 @@
 <?php
+// Datenbankzugriffe für die Favoriten eines Investors.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../logger.php';

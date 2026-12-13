@@ -1,3 +1,4 @@
+-- Beispieldaten für 100 Investorenkonten.
 -- StartConnect: 100 fiktive Investoren mit zwei bis vier Demo-Investitionen.
 -- Erst die beiden Demo-Startup-Dateien importieren.
 USE startupconnect_db;

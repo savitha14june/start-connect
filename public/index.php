@@ -1,4 +1,5 @@
 <?php
+// Startseite mit Startup-Übersicht und Filtern.
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
 header('Content-Type: text/html; charset=UTF-8');

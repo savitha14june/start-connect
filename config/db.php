@@ -1,4 +1,5 @@
 <?php
+// PDO-Verbindung für die Datenbankzugriffe des Projekts.
 
 declare(strict_types=1);
 

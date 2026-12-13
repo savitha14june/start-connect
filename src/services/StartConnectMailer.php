@@ -1,4 +1,5 @@
 <?php
+// Gemeinsamer E-Mail-Versand für die Funktionen der Plattform.
 declare(strict_types=1);
 
 final class StartConnectMailer

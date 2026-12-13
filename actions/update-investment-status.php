@@ -1,4 +1,5 @@
 <?php
+// Änderung des Status einer Investitionsanfrage.
 
 declare(strict_types=1);
 

@@ -1,3 +1,4 @@
+-- Kurzbeschreibungen für die Startup-Übersicht.
 -- Kurze Vorstellungen für die 52 Karten. Die ausführlichen Beschreibungen bleiben erhalten.
 USE startupconnect_db;
 SET NAMES utf8mb4;

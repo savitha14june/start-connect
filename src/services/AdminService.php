@@ -1,4 +1,5 @@
 <?php
+// Funktionen für die Verwaltung von Startups und Nachrichten.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/AdminRepo.php';

@@ -1,4 +1,5 @@
 <?php
+// Verarbeitung der Eingaben aus dem Kontaktformular.
 declare(strict_types=1);
 require_once __DIR__ . '/../src/logger.php';
 require_once __DIR__ . '/../src/repositories/ContactMessageRepo.php';

@@ -1,3 +1,4 @@
+-- Datenbankstruktur für hochgeladene Startup-Bilder.
 USE startupconnect_db;
 
 CREATE TABLE IF NOT EXISTS company_images (

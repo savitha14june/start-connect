@@ -1,4 +1,5 @@
 <?php
+// Öffentliche Seite mit dem Impressum.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';

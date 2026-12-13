@@ -1,4 +1,4 @@
-        <section class="contact-form-section" id="kontaktformular" aria-labelledby="formular-titel">
+<?php /* Gemeinsame Vorlage für das Kontaktformular. */ ?>        <section class="contact-form-section" id="kontaktformular" aria-labelledby="formular-titel">
             <div class="container contact-section">
                 <h2 id="formular-titel">Schreib uns</h2>
                 <p class="contact-note">

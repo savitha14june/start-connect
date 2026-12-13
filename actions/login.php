@@ -1,4 +1,5 @@
 <?php
+// Anmeldung und Weiterleitung nach der Anmeldung.
 
 declare(strict_types=1);
 

@@ -1,4 +1,5 @@
 <?php
+// Hilfsskript zum Anlegen eines Administratorkontos.
 declare(strict_types=1);
 
 // Dieses Skript darf nur über die Kommandozeile ausgeführt werden.

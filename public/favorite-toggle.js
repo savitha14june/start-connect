@@ -1,3 +1,4 @@
+// Aktualisiert den Favoritenstatus über die entsprechende Anfrage an den Server.
 const favoriteFeedback = document.querySelector('#favorite-feedback');
 
 // Aktualisiert ein geöffnetes Dashboard, auch wenn der Klick in einem anderen Tab war.

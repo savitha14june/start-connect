@@ -1,4 +1,5 @@
 <?php
+// Kontaktseite mit Formular und Informationen zum Erstgespräch.
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
 

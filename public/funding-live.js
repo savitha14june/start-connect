@@ -1,3 +1,4 @@
+// Liest den Finanzierungsstand für die Anzeige auf der Website erneut ein.
 (() => {
     const karten = new Map(
         Array.from(document.querySelectorAll('[data-funding-id]'), karte => [

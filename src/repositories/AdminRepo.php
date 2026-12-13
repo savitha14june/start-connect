@@ -1,4 +1,5 @@
 <?php
+// Datenbankabfragen für die Verwaltung von Profilen und Kontaktanfragen.
 declare(strict_types=1);
 
 class AdminRepo

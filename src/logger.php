@@ -1,4 +1,5 @@
 <?php
+// Gemeinsame Protokollierung für die Verarbeitung im Backend.
 
 declare(strict_types=1);
 

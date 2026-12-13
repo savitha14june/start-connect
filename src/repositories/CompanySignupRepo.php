@@ -1,4 +1,5 @@
 <?php
+// Datenbankzugriffe für Gründerkonten, Startup-Profile und Bilder.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../logger.php';

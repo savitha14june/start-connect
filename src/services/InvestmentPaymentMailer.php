@@ -1,4 +1,5 @@
 <?php
+// Bereitet E-Mails zur Zahlung und zur Bestätigung vor.
 declare(strict_types=1);
 
 require_once __DIR__ . '/InvestmentPaymentDocument.php';

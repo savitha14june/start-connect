@@ -1,4 +1,5 @@
 <?php
+// Anmeldung und Weiterleitung nach der Anmeldung.
 
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';

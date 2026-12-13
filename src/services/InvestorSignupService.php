@@ -1,4 +1,5 @@
 <?php
+// Prüft die Daten bei der Investorenregistrierung.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/InvestorSignupRepo.php';

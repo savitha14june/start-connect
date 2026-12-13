@@ -1,3 +1,4 @@
+-- Daten zu den Bildern der Startup-Profile.
 USE startupconnect_db;
 SET NAMES utf8mb4;
 START TRANSACTION;

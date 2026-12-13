@@ -1,4 +1,5 @@
 <?php
+// Abmeldung und Rückkehr zur öffentlichen Website.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';

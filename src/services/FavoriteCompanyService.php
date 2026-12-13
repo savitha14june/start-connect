@@ -1,4 +1,5 @@
 <?php
+// Steuert das Speichern und Entfernen von Favoriten.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../logger.php';

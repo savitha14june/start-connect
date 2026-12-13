@@ -1,4 +1,5 @@
 <?php
+// Datenbankzugriffe für Benutzerkonten und Profildaten.
 
 declare(strict_types=1);
 

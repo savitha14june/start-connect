@@ -1,4 +1,5 @@
 <?php
+// Verarbeitung einer Admin-Antwort auf eine Kontaktanfrage.
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/admin-auth.php';
 require_once __DIR__ . '/../src/services/StartConnectMailer.php';

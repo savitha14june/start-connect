@@ -1,9 +1,11 @@
 <?php
+// Gründerbereich für das eigene Profil und eingegangene Investitionsanfragen.
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';
 
+// Nur angemeldete Gründer dürfen diese Seite öffnen.
 $founderId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($founderId === false) {
     header('Location: login.php', true, 302);
@@ -42,6 +44,7 @@ $loadError = false;
 try {
     $pdo = require __DIR__ . '/../config/db.php';
 
+    // Lädt die Profile, die zum angemeldeten Gründerkonto gehören.
     $stmtCompanies = $pdo->prepare(
         'SELECT id, name, tagline, category, funding_goal, raised_amount, status, created_at
          FROM companies
@@ -51,6 +54,7 @@ try {
     $stmtCompanies->execute(['owner_user_id' => (int) $founderId]);
     $companies = $stmtCompanies->fetchAll();
 
+    // Lädt die Investitionsanfragen zu diesen Startup-Profilen.
     $stmtInvestors = $pdo->prepare(
         'SELECT i.id,
                 i.company_id,

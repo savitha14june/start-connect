@@ -1,4 +1,5 @@
 <?php
+// Verarbeitet Anmeldung und Änderungen am Benutzerprofil.
 
 declare(strict_types=1);
 
@@ -13,6 +14,7 @@ class UserService
         $this->logger = $logger;
     }
 
+    // Prüft die Anmeldedaten des Kontos.
     public function login(string $email, string $password): ?array
     {
         $user = $this->userRepo->findByEmail($email);
@@ -41,6 +43,7 @@ class UserService
     /**
      * @return array{ok: bool, error?: string}
      */
+    // Prüft und verarbeitet Änderungen der persönlichen Daten.
     public function updatePersonalDetails(int $userId, array $input): array
     {
         $user = $this->userRepo->findById($userId);

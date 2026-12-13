@@ -1,8 +1,10 @@
 <?php
+// Erzeugt PDF-Dokumente für Investitionen und Gründer.
 declare(strict_types=1);
 
 final class InvestmentPaymentDocument
 {
+    // Lädt den Antrag über seine ID und die ID des Investors.
     public static function find(PDO $pdo, int $id, int $investorId): ?array
     {
         $statement = $pdo->prepare(
@@ -23,6 +25,7 @@ final class InvestmentPaymentDocument
         return "StartConnect-SC-$id.pdf";
     }
 
+    // Erstellt je nach Status die Zahlungsübersicht oder die Bestätigung als PDF.
     public static function render(array $payment, bool $confirmation = false): string
     {
         $id = (int) $payment['id'];
@@ -138,6 +141,7 @@ final class InvestmentPaymentDocument
         return self::assemble($page, $logo);
     }
 
+    // Erstellt das Begrüßungs-PDF für ein Startup.
     public static function renderWelcome(array $company): string
     {
         $logo = self::startupLogo($company);
@@ -184,6 +188,7 @@ final class InvestmentPaymentDocument
         return self::assemble($page, $logo);
     }
 
+    // Setzt die vorbereiteten Inhalte zu einer PDF-Datei zusammen.
     private static function assemble(string $page, ?string $logo): string
     {
         $images = $logo === null ? '' : '/XObject << /StartupLogo 7 0 R >>';

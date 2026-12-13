@@ -1,4 +1,5 @@
 <?php
+// Gemeinsame Navigation mit Funktionen für angemeldete Konten.
 $loggedInUserId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $isLoggedIn = $loggedInUserId !== false;
 $userName = trim((string) ($_SESSION['user_name'] ?? ''));

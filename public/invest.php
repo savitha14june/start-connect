@@ -1,4 +1,5 @@
 <?php
+// Formular und Verarbeitung einer Investitionsanfrage.
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
 
@@ -26,12 +27,14 @@ if (!($pdo instanceof PDO)) {
     exit('Datenbankverbindung nicht verfügbar.');
 }
 
+// Ermittelt die Startup-ID und lädt ein freigegebenes Profil.
 $rawId = $_GET['company_id'] ?? $_POST['company_id'] ?? '';
 $companyId = is_string($rawId) && ctype_digit($rawId) ? (int) $rawId : 0;
 
 $startupRepo = new StartupRepo($pdo, $logger);
 $company = $companyId > 0 ? $startupRepo->findApprovedCompanyById($companyId) : null;
 
+// Legt die Felder für die Investitionsanfrage fest.
 $fields = [
     'investor_name'     => ['Vollständiger Name', 'text', 'name', 150, true],
     'investor_email'    => ['E-Mail-Adresse', 'email', 'email', 190, true],

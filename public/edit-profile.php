@@ -1,4 +1,5 @@
 <?php
+// Formular und Verarbeitung für Änderungen am eigenen Konto.
 
 declare(strict_types=1);
 

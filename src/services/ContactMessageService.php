@@ -1,4 +1,5 @@
 <?php
+// Prüft Kontaktanfragen und übergibt gültige Nachrichten zur Speicherung.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/ContactMessageRepo.php';

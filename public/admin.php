@@ -1,4 +1,5 @@
 <?php
+// Übersicht zur Verwaltung von Startups, Investitionen und Kontaktanfragen.
 
 declare(strict_types=1);
 

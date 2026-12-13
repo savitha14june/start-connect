@@ -1,4 +1,5 @@
 <?php
+// Datenbankzugriffe für Nachrichten aus dem Kontaktformular.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../logger.php';

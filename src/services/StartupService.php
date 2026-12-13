@@ -1,4 +1,5 @@
 <?php
+// Bereitet Suchfilter, Karten und Profildaten für die Anzeige auf.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/StartupRepo.php';
@@ -83,6 +84,7 @@ final class StartupService
     /**
      * Validiert den ausgewählten Budgetbereich.
      */
+    // Prüft, ob der angefragte Budgetfilter angeboten wird.
     public function resolveSelectedBudget(
         mixed $rawFilter,
         array $availableRanges
@@ -96,6 +98,7 @@ final class StartupService
             : '';
     }
 
+    // Prüft, ob die angefragte Branche angeboten wird.
     public function resolveSelectedCategory(mixed $rawFilter, array $availableCategories): string
     {
         if (!is_string($rawFilter)) {
@@ -108,6 +111,7 @@ final class StartupService
     /**
      * @return array<int, array<string, string>>
      */
+    // Formatiert die Startup-Daten für die Karten der Übersicht.
     public function getCompanyCards(
      ?string $selectedCategory = null,
      ?float $minFunding = null,
@@ -156,6 +160,7 @@ final class StartupService
     /**
      * @return array<string, string>|null
      */
+    // Bereitet das ausgewählte Profil für die Detailseite auf.
     public function getCompanyDetails(int $id): ?array
     {
         if ($id <= 0) {
@@ -196,6 +201,7 @@ final class StartupService
     }
 
     /** @return array<string, string> */
+    // Ermittelt die Kennzahlen zum Finanzierungsstand.
     private function getFundingMetrics(array $row): array
     {
         $goal = (float) ($row['funding_goal'] ?? 0);

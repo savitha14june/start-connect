@@ -1,4 +1,5 @@
 <?php
+// Abmeldung und Rückkehr zur öffentlichen Website.
 
 declare(strict_types=1);
 

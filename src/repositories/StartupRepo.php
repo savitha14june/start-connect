@@ -1,4 +1,5 @@
 <?php
+// Datenbankabfragen für Startup-Profile und das Verzeichnis.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../logger.php';

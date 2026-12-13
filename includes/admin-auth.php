@@ -1,4 +1,5 @@
 <?php
+// Berechtigungsprüfung für den Zugriff auf den Admin-Bereich.
 
 declare(strict_types=1);
 
